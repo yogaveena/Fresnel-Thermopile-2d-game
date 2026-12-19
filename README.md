@@ -61,3 +61,12 @@ Planned sound elements include:
 - Game success and failure sounds
 
 Audio elements help create a more immersive gaming experience.
+Game Controls
+
+- Arrow Keys – Move the player.
+- WASD – Alternative movement controls.
+- Spacebar – Perform the assigned game action.
+- Enter – Confirm menu selections.
+- Escape – Pause or return to the menu.
+
+Controls may vary depending on the active game screen.
