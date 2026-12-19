@@ -32,3 +32,19 @@ How to Play
 Gameplay Progression
 
 Each level introduces new challenges and gradually increases the difficulty while maintaining the core gameplay experience.
+Level Overview
+
+- Level 1 – The First Beacon
+- Level 2 – The Shifting Fog
+- Level 3 – The Prism Core
+- Level 4 – The Solar Chamber
+- Level 5 – The Eternal Spectrum
+
+Each level offers a different environment, puzzles, and gameplay challenges.
+
+Future Improvements
+
+- Enhanced visual effects
+- Improved sound design
+- Additional puzzle mechanics
+- Better gameplay feedback
