@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071522">
+  <title>Fresnel Thermopile — The First Beacon</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game-shell">
+    <header class="masthead">
+      <div>
+        <p class="eyebrow">THE COASTAL BEACON • TRAINING SIMULATION</p>
+        <h1>FRESNEL <span>THERMOPILE</span></h1>
+      </div>
+      <div class="level-tag"><span class="status-dot"></span> LEVEL 01 <b>THE FIRST BEACON</b></div>
+    </header>
+
+    <section class="game-frame" aria-label="Playable lighthouse puzzle game">
+      <canvas id="game" width="1200" height="680" aria-label="Fresnel Thermopile game canvas"></canvas>
+      <div class="top-hud">
+        <div class="meter-card energy-card">
+          <div class="meter-heading"><span>THERMAL RESERVE</span><strong id="energy-value">45%</strong></div>
+          <div class="meter-track"><div id="energy-fill" class="meter-fill"></div></div>
+          <div class="meter-caption"><span>CORE OUTPUT</span><span id="heat-state">STANDBY</span></div>
+        </div>
+        <div class="meter-card ember-card">
+          <div class="meter-heading"><span>COOLING EMBERS</span><strong><span id="ember-count">0</span><small> / 3</small></strong></div>
+          <div class="ember-pips" id="ember-pips"><i></i><i></i><i></i></div>
+          <div class="meter-caption"><span>COLLECT WITH <b>E</b></span><span>CYAN / STABLE</span></div>
+        </div>
+        <button id="restart" class="restart-button" type="button" aria-label="Restart level" title="Restart level (R)">↻</button>
+      </div>
+      <div class="bottom-hud">
+        <div class="node-panel">
+          <div class="node-readout">
+            <span class="node-glyph">A</span>
+            <span><b>THERMOPILE A</b><small id="node-a-status">INACTIVE · 00</small></span>
+            <span class="node-bar"><i id="node-a-fill"></i></span>
+          </div>
+          <div class="node-readout">
+            <span class="node-glyph">B</span>
+            <span><b>THERMOPILE B</b><small id="node-b-status">INACTIVE · 00</small></span>
+            <span class="node-bar"><i id="node-b-fill"></i></span>
+          </div>
+        </div>
+        <div class="door-readout">
+          <span class="door-icon">▥</span>
+          <span><b>AUXILIARY DOOR</b><small id="door-status">LOCKED · NEED A + B & 2 EMBERS</small></span>
+          <span id="door-lamp" class="door-lamp"></span>
+        </div>
+      </div>
+      <div id="game-message" class="game-message" aria-live="polite"></div>
+    </section>
+
+    <footer class="instructions">
+      <div class="instruction-title"><span class="key-icon">i</span><span><b>FIELD NOTES</b><small>YOUR FIRST BEACON</small></span></div>
+      <div class="instruction-item"><kbd>A</kbd><kbd>D</kbd><kbd>←</kbd><kbd>→</kbd><span>MOVE</span></div>
+      <div class="instruction-item"><kbd>W</kbd><span>JUMP</span></div>
+      <div class="instruction-item"><kbd>E</kbd><span>COLLECT / TRANSFER</span></div>
+      <div class="instruction-item"><kbd>CLICK</kbd><span>ROTATE PRISM</span></div>
+      <div class="instruction-item"><kbd>SPACE</kbd><span>OPEN DOOR</span></div>
+      <p class="hint">Aim at both nodes. E gathers embers or transfers charge. Power both nodes, collect 2, then use SPACE at the door.</p>
+    </footer>
+    <p class="mobile-note">Tip: use the on-screen arrows to move and jump.</p>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
