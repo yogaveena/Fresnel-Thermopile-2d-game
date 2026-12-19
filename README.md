@@ -208,3 +208,16 @@ Performance is an important part of creating a smooth gaming experience.
 - Focus on efficient resource usage.
 
 The goal is to provide a smooth and reliable gameplay experience.
+
+Visual Design and Theme
+
+The visual design helps establish the identity of the Fresnel Thermopile game.
+
+- Maintain a consistent visual theme throughout the game.
+- Use clear colours to distinguish game elements.
+- Design readable menus and interface elements.
+- Use visual effects to improve the atmosphere.
+- Keep level environments visually interesting.
+- Ensure that important gameplay information is easy to notice.
+
+The design aims to create a clear and engaging visual experience.
