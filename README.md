@@ -1,0 +1,87 @@
+Fresnel Thermopile
+
+A 2D HTML5 browser game featuring puzzles, light-based challenges, and progressive levels.
+
+Game Features
+
+- Five connected playable levels
+- Interactive gameplay mechanics
+- Progressive difficulty
+- Level selection and unlocking
+- Keyboard controls
+- Engaging visual effects and sound
+
+Technologies Used
+
+- HTML5
+- CSS3
+- JavaScript
+
+Project Goal
+
+To create an interactive multi-level gaming experience with creative puzzles and challenges.
+How to Play
+
+1. Launch the game using the main index.html file.
+2. Select an available level.
+3. Use the keyboard controls to navigate the game.
+4. Solve puzzles and complete level objectives.
+5. Unlock the next level by completing the current one.
+6. Progress through all five levels.
+
+Gameplay Progression
+
+Each level introduces new challenges and gradually increases the difficulty while maintaining the core gameplay experience.
+Level Overview
+
+- Level 1 – The First Beacon
+- Level 2 – The Shifting Fog
+- Level 3 – The Prism Core
+- Level 4 – The Solar Chamber
+- Level 5 – The Eternal Spectrum
+
+Each level offers a different environment, puzzles, and gameplay challenges.
+
+Future Improvements
+
+- Enhanced visual effects
+- Improved sound design
+- Additional puzzle mechanics
+- Better gameplay feedback
+Sound Design
+
+The game uses audio feedback to make gameplay more engaging.
+
+Planned sound elements include:
+
+- Background music
+- Level completion sounds
+- Button interaction sounds
+- Puzzle interaction effects
+- Game success and failure sounds
+
+Audio elements help create a more immersive gaming experience.
+Game Controls
+
+- Arrow Keys – Move the player.
+- WASD – Alternative movement controls.
+- Spacebar – Perform the assigned game action.
+- Enter – Confirm menu selections.
+- Escape – Pause or return to the menu.
+
+Controls may vary depending on the active game screen.
+Technical Architecture
+
+The game is built using a simple web-based architecture.
+
+- HTML structures the game interface.
+- CSS manages styling and visual presentation.
+- JavaScript handles gameplay logic and interactions.
+- The browser runs the game without requiring additional software.
+
+Project Structure
+
+- "index.html" – Main game interface.
+- "style.css" – Game styling.
+- "game.js" – Game logic and interactions.
+- "README.md" – Project documentation.
