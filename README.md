@@ -70,3 +70,18 @@ Game Controls
 - Escape – Pause or return to the menu.
 
 Controls may vary depending on the active game screen.
+Technical Architecture
+
+The game is built using a simple web-based architecture.
+
+- HTML structures the game interface.
+- CSS manages styling and visual presentation.
+- JavaScript handles gameplay logic and interactions.
+- The browser runs the game without requiring additional software.
+
+Project Structure
+
+- "index.html" – Main game interface.
+- "style.css" – Game styling.
+- "game.js" – Game logic and interactions.
+- "README.md" – Project documentation.
