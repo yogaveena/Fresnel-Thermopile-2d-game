@@ -48,3 +48,16 @@ Future Improvements
 - Improved sound design
 - Additional puzzle mechanics
 - Better gameplay feedback
+Sound Design
+
+The game uses audio feedback to make gameplay more engaging.
+
+Planned sound elements include:
+
+- Background music
+- Level completion sounds
+- Button interaction sounds
+- Puzzle interaction effects
+- Game success and failure sounds
+
+Audio elements help create a more immersive gaming experience.
