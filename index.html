@@ -20,10 +20,11 @@
         <button class="level-button" data-level="1" type="button">02 <span>SHIFTING FOG</span></button>
         <button class="level-button" data-level="2" type="button">03 <span>WINDWARD LIGHTHOUSE</span></button>
         <button class="level-button" data-level="3" type="button">04 <span>FRACTURED PRISM</span></button>
+        <button class="level-button" data-level="4" type="button">05 <span>THE FINAL FRESNEL</span></button>
       </nav>
     </header>
 
-    <section class="game-frame" aria-label="Playable lighthouse puzzle game">
+    <section id="game-frame" class="game-frame" aria-label="Playable lighthouse puzzle game">
       <canvas id="game" width="1200" height="680" aria-label="Fresnel Thermopile game canvas"></canvas>
       <div class="top-hud">
         <div class="meter-card energy-card">
@@ -53,6 +54,11 @@
         <div id="circuit-panel" class="circuit-panel"></div>
         <div id="overload-indicator" class="overload-indicator" aria-live="polite">
           <span class="overload-signal"></span><span><b>THERMAL LOAD</b><small id="overload-status">STABLE · 0%</small></span>
+        </div>
+        <div id="final-beacon-indicator" class="final-beacon-indicator" aria-live="polite">
+          <div class="final-beacon-heading"><b>FINAL BEACON</b><strong id="final-beacon-time">LOCKED</strong></div>
+          <div class="final-beacon-track"><i id="final-beacon-fill"></i></div>
+          <small id="final-beacon-status">OPEN ALL AUX DOORS</small>
         </div>
         <button id="restart" class="restart-button" type="button" aria-label="Restart level" title="Restart level (R)">↻</button>
       </div>

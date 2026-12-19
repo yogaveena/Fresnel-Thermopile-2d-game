@@ -205,6 +205,124 @@
       { y: 435, width: 210, baseX: 700, amplitude: 240, speed: .27, phase: 2, color: "rgba(169,181,190,.18)" },
       { y: 320, width: 155, baseX: 825, amplitude: 180, speed: .21, phase: 4, color: "rgba(108,158,183,.12)" }
     ]
+  }, {
+    title: "THE FINAL FRESNEL",
+    shortTitle: "THE FINAL FRESNEL",
+    finalChallenge: true,
+    startReserve: 76,
+    requiredEmbers: 4,
+    requiredTokens: 3,
+    prismMisalignment: Math.PI / 3,
+    player: { x: 70, y: 534 },
+    platforms: [
+      { x: 0, y: 590, w: 370, h: 90, type: "floor" },
+      { x: 425, y: 590, w: 355, h: 90, type: "floor" },
+      { x: 830, y: 590, w: 370, h: 90, type: "floor" },
+      { x: 190, y: 520, w: 112, h: 16 },
+      { x: 320, y: 465, w: 108, h: 16 },
+      { x: 440, y: 510, w: 104, h: 16 },
+      { x: 550, y: 450, w: 100, h: 16 },
+      { x: 650, y: 510, w: 104, h: 16 },
+      { x: 770, y: 465, w: 108, h: 16 },
+      { x: 900, y: 510, w: 112, h: 16 },
+      { x: 1015, y: 455, w: 105, h: 16 },
+      { x: 205, y: 565, w: 60, h: 25, type: "machine" },
+      { x: 315, y: 565, w: 60, h: 25, type: "machine" },
+      { x: 425, y: 565, w: 60, h: 25, type: "machine" },
+      { x: 535, y: 565, w: 60, h: 25, type: "machine" },
+      { x: 605, y: 565, w: 60, h: 25, type: "machine" },
+      { x: 715, y: 565, w: 60, h: 25, type: "machine" },
+      { x: 825, y: 565, w: 60, h: 25, type: "machine" },
+      { x: 935, y: 565, w: 60, h: 25, type: "machine" }
+    ],
+    embers: [
+      { x: 235, y: 491, collected: false },
+      { x: 365, y: 436, collected: false },
+      { x: 485, y: 481, collected: false },
+      { x: 695, y: 481, collected: false },
+      { x: 1045, y: 426, collected: false }
+    ],
+    nodes: [
+      { x: 235, y: 545, charge: 0, circuit: 0, dependencies: [] },
+      { x: 345, y: 545, charge: 0, circuit: 0, dependencies: [{ node: 0, charge: 24 }], transferStep: 0 },
+      { x: 455, y: 545, charge: 0, circuit: 0, dependencies: [{ node: 1, charge: 30 }], transferStep: 1 },
+      { x: 565, y: 545, charge: 0, circuit: 0, dependencies: [{ node: 2, charge: 35 }], transferStep: 2 },
+      { x: 635, y: 545, charge: 0, circuit: 1, dependencies: [] },
+      { x: 745, y: 545, charge: 0, circuit: 1, dependencies: [{ node: 4, charge: 26 }], transferStep: 3 },
+      { x: 855, y: 545, charge: 0, circuit: 1, dependencies: [{ node: 5, charge: 32 }], transferStep: 4 },
+      { x: 965, y: 545, charge: 0, circuit: 1, dependencies: [{ node: 6, charge: 38 }], transferStep: 5 }
+    ],
+    sources: [
+      { x: 165, y: 345, label: "WEST BEACON", color: "#ffbf70" },
+      { x: 1035, y: 345, label: "EAST BEACON", color: "#7ce6ee" }
+    ],
+    prisms: [
+      { x: 225, y: 295, node: 0, circuit: 0, startAngle: 0 },
+      { x: 335, y: 280, node: 1, circuit: 0, startAngle: 0 },
+      { x: 445, y: 300, node: 2, circuit: 0, startAngle: 0 },
+      { x: 555, y: 280, node: 3, circuit: 0, startAngle: 0 },
+      { x: 975, y: 295, node: 4, circuit: 1, startAngle: 0 },
+      { x: 865, y: 280, node: 5, circuit: 1, startAngle: 0 },
+      { x: 755, y: 300, node: 6, circuit: 1, startAngle: 0 },
+      { x: 645, y: 280, node: 7, circuit: 1, startAngle: 0 }
+    ],
+    circuits: [
+      { label: "WEST CIRCUIT", nodes: [0, 1, 2, 3], requiredEnergy: 120, minNodeCharge: 12, color: "#ff9f56" },
+      { label: "EAST CIRCUIT", nodes: [4, 5, 6, 7], requiredEnergy: 125, minNodeCharge: 12, color: "#68dfe9" }
+    ],
+    transferSequence: [
+      { from: 0, to: 1, amount: 12, sourceMinimum: 24 },
+      { from: 1, to: 2, amount: 12, sourceMinimum: 30 },
+      { from: 2, to: 3, amount: 10, sourceMinimum: 35 },
+      { from: 4, to: 5, amount: 14, sourceMinimum: 26 },
+      { from: 5, to: 6, amount: 14, sourceMinimum: 32 },
+      { from: 6, to: 7, amount: 12, sourceMinimum: 38 }
+    ],
+    objectives: [
+      { x: 350, y: 493, w: 42, h: 97, label: "AUX I", circuit: 0, nodes: [0, 1, 2, 3], emberCount: 1, tokensRequired: 1 },
+      { x: 550, y: 493, w: 42, h: 97, label: "AUX II", circuit: 1, nodes: [4, 5, 6, 7], emberCount: 2, tokensRequired: 2 },
+      { x: 750, y: 493, w: 42, h: 97, label: "AUX III", circuit: "sync", nodes: [0, 1, 2, 3, 4, 5, 6, 7], emberCount: 3, tokensRequired: 2 },
+      { x: 960, y: 493, w: 42, h: 97, label: "AUX IV", circuit: "sync", nodes: [0, 1, 2, 3, 4, 5, 6, 7], emberCount: 4, tokensRequired: 3 }
+    ],
+    synchronizationTolerance: 10,
+    doorWindows: [18, 16, 14, 12],
+    centralControl: { x: 580, y: 480, w: 40, h: 100 },
+    finalLens: { x: 600, y: 245 },
+    beaconHoldTime: 5,
+    beaconWindow: 12,
+    barriers: [
+      { x: 410, y: 300, h: 285, zone: 100, switch: { x: 420, y: 548 }, label: "WEST STORM SHIELD", active: false },
+      { x: 600, y: 300, h: 285, zone: 110, switch: { x: 535, y: 548 }, label: "LENS SHIELD", active: false },
+      { x: 790, y: 300, h: 285, zone: 105, switch: { x: 780, y: 548 }, label: "EAST STORM SHIELD", active: false }
+    ],
+    energyTokens: [
+      { x: 275, y: 505 },
+      { x: 485, y: 495 },
+      { x: 695, y: 495 },
+      { x: 905, y: 495 },
+      { x: 1050, y: 440 }
+    ],
+    wind: {
+      base: .004, gust: .058, period: 14, gustStart: 7.5, gustDuration: 3.5,
+      tokenScale: .28, tokenGroundFriction: .82, gustWarningLead: 5.5
+    },
+    fog: [
+      { y: 335, width: 235, baseX: 360, amplitude: 320, speed: .34, phase: .2, color: "rgba(111,171,193,.2)" },
+      { y: 395, width: 270, baseX: 650, amplitude: 350, speed: .28, phase: 1.7, color: "rgba(159,178,188,.22)" },
+      { y: 455, width: 220, baseX: 470, amplitude: 330, speed: .23, phase: 3.1, color: "rgba(114,158,180,.2)" },
+      { y: 315, width: 185, baseX: 820, amplitude: 300, speed: .19, phase: 4.6, color: "rgba(116,172,192,.16)" }
+    ],
+    movingObstacles: [
+      { x: 390, y: 350, w: 38, h: 105, amplitude: 85, speed: .55, phase: 0 },
+      { x: 670, y: 360, w: 42, h: 95, amplitude: 105, speed: .43, phase: 2 },
+      { x: 890, y: 345, w: 36, h: 110, amplitude: 75, speed: .62, phase: 4 }
+    ],
+    thermalZones: [
+      { x: 300, y: 470, w: 250, h: 100, type: "heat", nodes: [1, 2], period: 10, duration: 4, phase: 0 },
+      { x: 210, y: 470, w: 370, h: 100, type: "cool", nodes: [0, 1, 2, 3], period: 10, duration: 3, phase: 5 },
+      { x: 710, y: 470, w: 250, h: 100, type: "heat", nodes: [5, 6], period: 10, duration: 4, phase: 5 },
+      { x: 620, y: 470, w: 370, h: 100, type: "cool", nodes: [4, 5, 6, 7], period: 10, duration: 3, phase: 0 }
+    ]
   }];
 
   let levelIndex = 0;
@@ -223,7 +341,11 @@
     doorProgress: 0, fogInterference: 0, transferFlash: 0, interactFlash: 0, lastTime: 0,
     tokensSecured: 0, windDirection: 1, windIntensity: 0, gustFactor: 0, gusting: false, screenShake: 0,
     transferSequenceIndex: 0, nodeOverload: [], beamBlocked: false, beamAligned: true,
-    controlActivated: false, sequenceErrorTimer: 0, sequenceErrorMessage: ""
+    controlActivated: false, sequenceErrorTimer: 0, sequenceErrorMessage: "",
+    paused: false, gustWarning: false, gustCountdown: 0,
+    doorWindowRemaining: [], doorWindowCooldown: [], doorWindowMisses: 0,
+    finalBeaconArmed: false, finalBeaconWindow: 0, finalBeaconProgress: 0,
+    victoryTimer: 0, victoryShown: false, completionTime: 0, completionScore: 0
   };
   const energyTokens = [];
   const barriers = [];
@@ -242,8 +364,9 @@
     update(frame, platforms, windForce, activeBarriers) {
       if (this.secured || this.lost) return;
       const sheltered = activeBarriers.some(barrier => barrier.protects(this.x, this.y));
-      this.vx = clamp(this.vx + (sheltered ? windForce * .04 : windForce) * frame, -3.2, 3.2);
-      this.vx *= this.grounded ? .94 : .997;
+      const tokenWind = windForce * (level.wind.tokenScale || 1);
+      this.vx = clamp(this.vx + (sheltered ? windForce * .04 : tokenWind) * frame, -3.2, 3.2);
+      this.vx *= this.grounded ? (level.wind.tokenGroundFriction || .94) : .997;
       this.vy = Math.min(8, this.vy + .24 * frame);
       const previousBottom = this.y + this.radius;
       this.x += this.vx * frame;
@@ -333,17 +456,29 @@
     state.doorProgress = 0; state.fogInterference = 0;
     state.tokensSecured = 0; state.windDirection = 1; state.windIntensity = 0;
     state.gustFactor = 0; state.gusting = false; state.screenShake = 0;
-    state.target = 0;
     state.transferSequenceIndex = 0; state.nodeOverload = level.nodes.map(() => 0);
     state.beamBlocked = false; state.beamAligned = true; state.controlActivated = false;
     state.sequenceErrorTimer = 0; state.sequenceErrorMessage = "";
+    state.paused = false; state.gustWarning = false; state.gustCountdown = 0;
+    state.doorWindowRemaining = getDoors().map(() => null);
+    state.doorWindowCooldown = getDoors().map(() => 0);
+    state.doorWindowMisses = 0;
+    state.finalBeaconArmed = false; state.finalBeaconWindow = 0; state.finalBeaconProgress = 0;
+    state.victoryTimer = 0; state.victoryShown = false;
+    state.completionTime = 0; state.completionScore = 0;
+    input.clear();
     draggingMirror = null;
     level.nodes.forEach(node => { node.charge = 0; });
-    (level.prisms || []).forEach(mirror => { mirror.angle = mirror.startAngle; });
+    (level.prisms || []).forEach(mirror => {
+      if (level.finalChallenge) {
+        const node = level.nodes[mirror.node];
+        mirror.angle = Math.atan2(node.y - 30 - mirror.y, node.x - mirror.x) - level.prismMisalignment;
+      } else mirror.angle = mirror.startAngle;
+    });
     circuitManager = level.circuits ? new CircuitManager(level, state) : null;
     level.embers.forEach(ember => {
       ember.collected = false;
-      if (levelIndex === 2) { ember.energy = 100; ember.expired = false; }
+      if (levelIndex === 2 || level.finalChallenge) { ember.energy = 100; ember.expired = false; }
     });
     energyTokens.length = 0;
     (level.energyTokens || []).forEach(token => energyTokens.push(new EnergyToken(token)));
@@ -353,7 +488,9 @@
     $("game-message").classList.remove("visible");
     $("level-tag").textContent = `LEVEL 0${levelIndex + 1} · ${level.title}`;
     document.title = `Fresnel Thermopile — Level 0${levelIndex + 1}: ${level.title}`;
-    $("level-hint").textContent = levelIndex === 0
+    $("level-hint").textContent = level.finalChallenge
+      ? "PHASE I: secure 3 tokens, then E-transfer A→B→C→D. PHASE II: shield loose capacitors. PHASE III: transfer E→F→G→H, sync both circuits and race four door windows. Two mirror clicks align each prism; hold at the central lens after all doors."
+      : levelIndex === 0
       ? "Aim at both nodes. E gathers embers or transfers charge. Power both nodes, collect 2, then use SPACE at the door."
       : levelIndex === 1
         ? "Watch the moving fog for CLEAR paths. Aim each node; E transfers charge. Collect 2 embers, then power AUX 1 before AUX 2."
@@ -362,20 +499,24 @@
           : "Harvest roots A and D. E-transfer A→B, D→E, B→C, E→F in order. Route around blockers, cool hot nodes, activate control, then power 3 doors.";
     $("field-note-title").textContent = level.shortTitle;
     $("collect-help").textContent = levelIndex === 2 ? "SECURE TOKENS / EMBERS" : "COLLECT / TRANSFER";
-    $("click-help").textContent = levelIndex >= 2 ? "DRAG / CLICK MIRRORS" : "ROTATE PRISM";
-    $("space-help").textContent = levelIndex === 2 ? "TOGGLE / LIGHT CORE" : levelIndex === 3 ? "CONTROL / OPEN DOOR" : "OPEN DOOR";
+    $("click-help").textContent = level.finalChallenge ? "ALIGN MIRRORS · 2 CLICKS" : levelIndex >= 2 ? "DRAG / CLICK MIRRORS" : "ROTATE PRISM";
+    $("space-help").textContent = level.finalChallenge ? "SHIELDS / DOORS / BEACON" : levelIndex === 2 ? "TOGGLE / LIGHT CORE" : levelIndex === 3 ? "CONTROL / OPEN DOOR" : "OPEN DOOR";
     document.querySelectorAll(".level-button").forEach(button => button.classList.toggle("active", Number(button.dataset.level) === levelIndex));
+    $("game-frame").classList.toggle("final-level", Boolean(level.finalChallenge));
     $("fog-indicator").classList.toggle("visible", Boolean(level.fog));
     $("token-indicator").classList.toggle("visible", Boolean(level.energyTokens));
     $("wind-indicator").classList.toggle("visible", Boolean(level.wind));
     $("barrier-indicator").classList.toggle("visible", Boolean(level.barriers));
     $("circuit-panel").classList.toggle("visible", Boolean(level.circuits));
     $("overload-indicator").classList.toggle("visible", Boolean(level.circuits));
+    $("final-beacon-indicator").classList.toggle("visible", Boolean(level.finalChallenge));
     buildObjectiveHud();
     updateHud();
   }
 
   function buildObjectiveHud() {
+    const emberPipCount = level.finalChallenge ? level.requiredEmbers : level.embers.length;
+    $("ember-pips").innerHTML = Array.from({ length: emberPipCount }, () => "<i></i>").join("");
     const nodePanel = $("node-panel");
     nodePanel.innerHTML = "";
     level.nodes.forEach((node, i) => {
@@ -417,14 +558,28 @@
     state.game = kind;
     state.screenShake = 0;
     const won = kind === "won";
+    if (won && level.finalChallenge) {
+      state.victoryTimer = 0;
+      state.completionTime = state.elapsed;
+      state.completionScore = Math.max(0, Math.round(
+        1800 + state.reserve * 18 + state.tokensSecured * 95 + state.embers * 35 -
+        state.elapsed * 3 - state.doorWindowMisses * 120
+      ));
+      emit(level.finalLens.x, level.finalLens.y, "#fff1bd", 80, 8);
+      return;
+    }
     const winText = levelIndex === 3
       ? "Both independent circuits are synchronized, the correct transfer sequence is complete, and all three auxiliary doors are powered."
-      : levelIndex === 2
+      : level.finalChallenge
+        ? "The final beacon activation window closed before the Fresnel lens could be powered. Restore the thermal network and try again."
+        : levelIndex === 2
         ? "The four thermopiles are linked, the lantern core is charged, and your secured capacitors carry the beacon through the storm."
         : levelIndex === 1
           ? "Both auxiliary doors are powered in sequence. The shifting fog parts and the beacon reaches the open coast."
           : "Both thermopile nodes are balanced. The auxiliary passage is open — the coast is safe tonight.";
-    const loseText = levelIndex === 3
+    const loseText = level.finalChallenge
+      ? "The storm scattered every recoverable capacitor, thermal energy ran out, or the final beacon activation window expired."
+      : levelIndex === 3
       ? "The reserve is exhausted or a node suffered critical thermal overload. Use the cooling intervals, keep the transfer order, and avoid blocked rays."
       : levelIndex === 2
         ? "The thermal reserve or the remaining recoverable capacitors fell below the core's minimum. Restart and use the barriers to shelter tokens during gusts."
@@ -434,10 +589,24 @@
     $("play-again").addEventListener("click", reset, { once: true });
   }
 
+  function showFinalVictoryOverlay() {
+    if (state.victoryShown) return;
+    state.victoryShown = true;
+    const minutes = Math.floor(state.completionTime / 60);
+    const seconds = Math.floor(state.completionTime % 60).toString().padStart(2, "0");
+    $("game-message").innerHTML = `<div class="message-card final-victory"><div class="stamp">LEVEL 05 COMPLETE · BEACON ONLINE</div><h2>VICTORY</h2><p>THE LIGHT NEVER FADES.</p><p class="score-line">TIME ${minutes}:${seconds} · SCORE ${state.completionScore.toLocaleString()}</p><div class="victory-actions"><button type="button" id="play-again">PLAY AGAIN</button><button type="button" id="main-menu" class="secondary">MAIN MENU</button></div></div>`;
+    $("game-message").classList.add("visible");
+    $("play-again").addEventListener("click", reset, { once: true });
+    $("main-menu").addEventListener("click", () => loadLevel(0), { once: true });
+  }
+
   function nodeIsActive(node) { return node.charge >= 20; }
   function doorReady(index = state.doorProgress) {
     const door = getDoors()[index];
     if (!door || index !== state.doorProgress) return false;
+    if (level.finalChallenge) {
+      return finalDoorRequirementsMet(index) && state.doorWindowRemaining[index] > 0;
+    }
     if (levelIndex === 0) {
       return level.nodes.every(node => node.charge >= 25) &&
         level.nodes[0].charge + level.nodes[1].charge >= 60 && state.embers >= 2;
@@ -457,6 +626,60 @@
       door.nodes.every(nodeIndex => level.nodes[nodeIndex].charge >= door.charge);
   }
 
+  function finalDoorRequirementsMet(index) {
+    const door = getDoors()[index];
+    if (!door || state.embers < door.emberCount || state.tokensSecured < door.tokensRequired) return false;
+    return door.circuit === "sync"
+      ? circuitManager.areCircuitsSynchronized()
+      : circuitManager.isCircuitPowered(door.circuit);
+  }
+
+  function updateFinalDoorWindows(dt) {
+    if (!level.finalChallenge || state.doorProgress >= getDoors().length) return;
+    const index = state.doorProgress;
+    if (state.doorWindowCooldown[index] > 0) {
+      state.doorWindowCooldown[index] = Math.max(0, state.doorWindowCooldown[index] - dt);
+    }
+    if (state.doorWindowRemaining[index] > 0) {
+      state.doorWindowRemaining[index] = Math.max(0, state.doorWindowRemaining[index] - dt);
+      if (state.doorWindowRemaining[index] === 0) {
+        const door = getDoors()[index];
+        const circuits = door.circuit === "sync" ? [0, 1] : [door.circuit];
+        circuits.forEach(circuitIndex => {
+          circuitManager.level.circuits[circuitIndex].nodes.forEach(nodeIndex => {
+            level.nodes[nodeIndex].charge = Math.max(0, level.nodes[nodeIndex].charge - 4.5);
+          });
+        });
+        state.reserve = Math.max(0, state.reserve - 6);
+        state.doorWindowCooldown[index] = 3;
+        state.doorWindowMisses++;
+        emit(door.x + door.w / 2, door.y + 35, "#ff735e", 20, 4);
+      }
+    } else if (state.doorWindowCooldown[index] === 0 && finalDoorRequirementsMet(index)) {
+      const progressionPenalty = Math.min(.25, state.elapsed / 240 + state.doorProgress * .04);
+      state.doorWindowRemaining[index] = level.doorWindows[index] * (1 - progressionPenalty);
+    }
+  }
+
+  function updateFinalBeacon(dt) {
+    if (!level.finalChallenge || !state.finalBeaconArmed) return;
+    state.finalBeaconWindow = Math.max(0, state.finalBeaconWindow - dt);
+    const control = {
+      x: level.centralControl.x + level.centralControl.w / 2,
+      y: level.centralControl.y + level.centralControl.h / 2
+    };
+    if (distance(playerCenter(), control) < 92 && state.reserve > 0) {
+      state.finalBeaconProgress = Math.min(level.beaconHoldTime, state.finalBeaconProgress + dt);
+      state.reserve = Math.max(0, state.reserve - .075 * dt);
+      if (Math.random() < .5) emit(level.finalLens.x, level.finalLens.y, "#fff0b0", 1, 2);
+    }
+    if (state.finalBeaconProgress >= level.beaconHoldTime) {
+      setEndState("won");
+    } else if (state.finalBeaconWindow <= 0 || state.reserve <= 0) {
+      setEndState("lost");
+    }
+  }
+
   function updateHud() {
     const energy = Math.round(state.reserve);
     $("energy-value").textContent = `${energy}%`;
@@ -464,18 +687,24 @@
     $("heat-state").textContent = energy < 18 ? "CRITICAL" : state.reserve > 52 ? "HARVESTING" : "STANDBY";
     $("ember-count").textContent = state.embers;
     $("ember-pips").querySelectorAll("i").forEach((pip, i) => pip.classList.toggle("filled", i < state.embers));
-    $("ember-card").querySelector(".meter-heading small").textContent = ` / ${level.embers.length}`;
-    $("ember-card").querySelector(".meter-caption span:last-child").textContent = levelIndex === 2 ? "ENERGY DECAYING" : "CYAN / STABLE";
+    $("ember-card").querySelector(".meter-heading small").textContent =
+      ` / ${level.finalChallenge ? level.requiredEmbers : level.embers.length}`;
+    $("ember-card").querySelector(".meter-caption span:last-child").textContent =
+      levelIndex === 2 || level.finalChallenge ? "ENERGY DECAYING" : "CYAN / STABLE";
     $("fog-indicator").classList.toggle("warning", state.fogInterference > .35);
     $("fog-status").textContent = state.fogInterference > .65 ? "DENSE · HARVEST LIMITED"
       : state.fogInterference > .35 ? "REFRACTING · WEAK HARVEST" : "CLEAR · FULL HARVEST";
     $("token-count").textContent = state.tokensSecured;
+    $("token-indicator").querySelector(".token-heading small").textContent =
+      ` / ${level.requiredTokens || (level.objectives && level.objectives[0].tokensRequired) || 0} SECURED`;
     $("token-remaining").textContent = `${energyTokens.filter(token => !token.lost && !token.secured).length} IN FIELD`;
     const windArrow = $("wind-arrow");
     windArrow.textContent = state.windDirection < 0 ? "←" : "→";
-    $("wind-label").textContent = state.gusting ? "COASTAL GUST" : "COASTAL WIND";
-    $("wind-status").textContent = `${state.gusting ? "GUST" : "BREEZE"} · ${Math.round(state.windIntensity * 100)}%`;
-    $("wind-indicator").classList.toggle("gust", state.gusting);
+    $("wind-label").textContent = state.gusting ? "COASTAL GUST" : state.gustWarning ? "GUST INCOMING" : "COASTAL WIND";
+    $("wind-status").textContent = state.gustWarning && !state.gusting
+      ? `IN ${Math.ceil(state.gustCountdown)}s · ${Math.round(state.windIntensity * 100)}%`
+      : `${state.gusting ? "GUST" : "BREEZE"} · ${Math.round(state.windIntensity * 100)}%`;
+    $("wind-indicator").classList.toggle("gust", state.gusting || state.gustWarning);
     const activeBarriers = barriers.filter(barrier => barrier.active).length;
     $("barrier-status").textContent = `${activeBarriers} / ${barriers.length} ACTIVE`;
     $("barrier-indicator").classList.toggle("active", activeBarriers > 0);
@@ -499,9 +728,12 @@
       if (state.sequenceErrorTimer > 0) sequenceText = state.sequenceErrorMessage;
       else if (step) {
         const from = String.fromCharCode(65 + step.from), to = String.fromCharCode(65 + step.to);
-        sequenceText = level.nodes[step.from].charge < step.sourceMinimum
+        const prompt = level.nodes[step.from].charge < step.sourceMinimum
           ? `HARVEST ${from} TO ${step.sourceMinimum} · THEN E AT ${to}`
           : `NEXT TRANSFER · ${from} → ${to} · E AT ${to}`;
+        sequenceText = level.finalChallenge ? `${state.transferSequenceIndex < 3 ? "PHASE I" : "PHASE III"} · ${prompt}` : prompt;
+      } else if (level.finalChallenge) {
+        sequenceText = `AUXILIARY DOORS · ${state.doorProgress} / ${getDoors().length}`;
       } else if (!state.controlActivated) {
         sequenceText = circuitManager.areCircuitsSynchronized() && state.embers >= level.requiredEmbers
           ? "SPACE AT CENTRAL CONTROL"
@@ -518,17 +750,45 @@
       const activated = i < state.doorProgress;
       const ready = doorReady(i);
       const status = $(`door-${i}-status`);
+      let finalStatus = "LOCKED";
+      if (level.finalChallenge && i === state.doorProgress) {
+        if (state.doorWindowRemaining[i] > 0) finalStatus = `WINDOW ${Math.ceil(state.doorWindowRemaining[i])}s · SPACE`;
+        else if (state.doorWindowCooldown[i] > 0) finalStatus = `RECHARGE ${Math.ceil(state.doorWindowCooldown[i])}s`;
+        else if (state.embers < door.emberCount) finalStatus = `NEED ${door.emberCount} EMBERS`;
+        else if (state.tokensSecured < door.tokensRequired) finalStatus = `SECURE ${door.tokensRequired} TOKENS`;
+        else if (door.circuit === "sync" && !circuitManager.areCircuitsSynchronized()) finalStatus = "SYNC BOTH CIRCUITS";
+        else if (!finalDoorRequirementsMet(i)) {
+          const circuitName = door.circuit === 0 ? "WEST" : door.circuit === 1 ? "EAST" : "BOTH";
+          finalStatus = `RESTORE ${circuitName} CIRCUIT`;
+        } else finalStatus = "WINDOW READY";
+      }
       status.textContent = activated ? "POWERED · OPEN" : ready ? "READY · SPACE" :
         i > state.doorProgress ? "WAIT · PREVIOUS DOOR" :
+        level.finalChallenge ? finalStatus :
         levelIndex === 3 && !state.controlActivated ? "CENTRAL CONTROL LOCKED" :
         state.embers < door.emberCount ? `NEED ${door.emberCount} EMBERS` :
           levelIndex === 3 && door.circuit === "sync" && !circuitManager.areCircuitsSynchronized() ? "SYNC BOTH CIRCUITS" :
             levelIndex === 3 ? `CHARGE CIRCUIT ${door.circuit + 1}` :
           levelIndex === 2 && state.tokensSecured < door.tokensRequired ? `SECURE ${door.tokensRequired} TOKENS` :
             `CHARGE ${door.nodes.map(n => String.fromCharCode(65 + n)).join(" + ")}`;
+      status.parentElement.parentElement.classList.toggle("window-warning",
+        Boolean(level.finalChallenge && i === state.doorProgress && state.doorWindowRemaining[i] > 0 && state.doorWindowRemaining[i] <= 5));
       $(`door-${i}-lamp`).style.background = activated || ready ? "#69e5ce" : "";
       $(`door-${i}-lamp`).style.boxShadow = activated || ready ? "0 0 9px #69e5ce" : "";
     });
+    if (level.finalChallenge) {
+      const canArm = state.doorProgress === getDoors().length;
+      $("final-beacon-time").textContent = state.finalBeaconArmed
+        ? `${state.finalBeaconWindow.toFixed(1)}s`
+        : canArm ? "READY" : "LOCKED";
+      $("final-beacon-status").textContent = state.finalBeaconArmed
+        ? `HOLD POSITION · ${state.finalBeaconProgress.toFixed(1)} / ${level.beaconHoldTime}s`
+        : state.doorProgress === getDoors().length && state.reserve < 12
+          ? "LOW RESERVE · COLLECT EMBERS"
+          : `AUX DOORS ${state.doorProgress} / ${getDoors().length} · ${canArm ? "SPACE AT LENS" : "LOCKED"}`;
+      $("final-beacon-fill").style.width = state.finalBeaconArmed
+        ? `${clamp(state.finalBeaconProgress / level.beaconHoldTime * 100, 0, 100)}%` : "0%";
+    }
   }
 
   function doCollectOrTransfer() {
@@ -546,7 +806,7 @@
     if (ember) {
       ember.collected = true;
       state.embers++;
-      state.reserve = clamp(state.reserve + (levelIndex === 2 ? 18 * (ember.energy / 100) : 18), 0, 100);
+      state.reserve = clamp(state.reserve + (levelIndex === 2 || level.finalChallenge ? 18 * (ember.energy / 100) : 18), 0, 100);
       emit(ember.x, ember.y, "#71f0f3", 15, 3);
       updateHud();
       return;
@@ -554,7 +814,7 @@
     const nearNode = level.nodes.findIndex(node => distance(playerCenter(), node) < 65);
     if (nearNode < 0) return;
     const destination = level.nodes[nearNode];
-    if (levelIndex === 3) {
+    if (circuitManager) {
       const result = circuitManager.transferAt(nearNode);
       if (!result.ok) {
         state.sequenceErrorTimer = 100;
@@ -589,6 +849,23 @@
 
   function interact() {
     if (state.game !== "playing") return;
+    if (level.finalChallenge && state.doorProgress === getDoors().length && level.centralControl) {
+      const finalControl = {
+        x: level.centralControl.x + level.centralControl.w / 2,
+        y: level.centralControl.y + level.centralControl.h / 2
+      };
+      if (distance(playerCenter(), finalControl) < 100) {
+        if (state.tokensSecured >= level.requiredTokens && state.embers >= level.requiredEmbers &&
+          state.reserve >= 12 && circuitManager.areCircuitsSynchronized() && !state.finalBeaconArmed) {
+          state.finalBeaconArmed = true;
+          state.finalBeaconWindow = level.beaconWindow;
+          state.finalBeaconProgress = 0;
+          emit(level.finalLens.x, level.finalLens.y, "#fff0b0", 28, 4);
+        } else if (!state.finalBeaconArmed) state.interactFlash = 28;
+        updateHud();
+        return;
+      }
+    }
     const barrier = barriers.find(item => distance(playerCenter(), item.switch) < 82);
     if (barrier) {
       barrier.toggle();
@@ -603,6 +880,19 @@
         y: level.centralControl.y + level.centralControl.h / 2
       };
       if (distance(playerCenter(), control) < 100) {
+        if (level.finalChallenge) {
+          if (state.doorProgress === getDoors().length && state.tokensSecured >= level.requiredTokens &&
+            state.embers >= level.requiredEmbers && state.reserve >= 12 && circuitManager.areCircuitsSynchronized()) {
+            if (!state.finalBeaconArmed) {
+              state.finalBeaconArmed = true;
+              state.finalBeaconWindow = level.beaconWindow;
+              state.finalBeaconProgress = 0;
+              emit(level.finalLens.x, level.finalLens.y, "#fff0b0", 28, 4);
+            }
+          } else state.interactFlash = 28;
+          updateHud();
+          return;
+        }
         const sequenceComplete = state.transferSequenceIndex === level.transferSequence.length;
         if (sequenceComplete && state.embers >= level.requiredEmbers && circuitManager.areCircuitsSynchronized()) {
           state.controlActivated = true;
@@ -625,7 +915,7 @@
     if (doorReady(index)) {
       state.doorProgress++;
       emit(door.x + door.w / 2, door.y + 20, "#78ead5", 18, 3);
-      if (state.doorProgress >= getDoors().length) setEndState("won");
+      if (state.doorProgress >= getDoors().length && !level.finalChallenge) setEndState("won");
       updateHud();
     } else {
       state.interactFlash = 28;
@@ -636,12 +926,17 @@
   function distance(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
 
   function update(dt) {
-    state.elapsed += dt;
     const frame = dt * 60;
     if (state.game !== "playing") {
       updateParticles(frame);
+      if (level.finalChallenge && state.game === "won") {
+        state.victoryTimer += dt;
+        if (state.victoryTimer >= 6) showFinalVictoryOverlay();
+      }
       return;
     }
+    if (state.paused) return;
+    state.elapsed += dt;
     const left = input.has("ArrowLeft") || input.has("a");
     const right = input.has("ArrowRight") || input.has("d");
     const jump = input.has("ArrowUp") || input.has("w");
@@ -672,9 +967,11 @@
         ember.energy = Math.max(0, ember.energy - .008 * frame);
         if (ember.energy === 0) ember.expired = true;
       });
-      energyTokens.forEach(token => token.update(frame, level.platforms, state.windDirection * (level.wind.base + state.gustFactor * level.wind.gust), barriers));
+      const finalWindScale = level.finalChallenge ? 1 + Math.min(.55, state.elapsed / 180) + state.doorProgress * .07 : 1;
+      energyTokens.forEach(token => token.update(frame, level.platforms,
+        state.windDirection * (level.wind.base + state.gustFactor * level.wind.gust * finalWindScale), barriers));
       const recoverable = state.tokensSecured + energyTokens.filter(token => !token.lost && !token.secured).length;
-      if (recoverable < level.objectives[0].tokensRequired) setEndState("lost");
+      if (recoverable < (level.finalChallenge ? level.requiredTokens : level.objectives[0].tokensRequired)) setEndState("lost");
       const availableEmbers = state.embers + level.embers.filter(ember => !ember.collected && !ember.expired).length;
       if (availableEmbers < level.requiredEmbers) setEndState("lost");
     }
@@ -682,13 +979,16 @@
     const selected = level.nodes[state.target];
     state.fogInterference = level.fog ? getFogInterference(selected) : 0;
     state.beamAligned = isPrismAligned(selected);
-    state.beamBlocked = level.lightObstacles && state.beamAligned ? beamHitsObstacle(getBeamPath(selected)) : false;
+    state.beamBlocked = (level.lightObstacles || level.movingObstacles) && state.beamAligned
+      ? beamHitsObstacle(getBeamPath(selected)) : false;
     const unlocked = !circuitManager || circuitManager.isNodeUnlocked(state.target);
     const clearPath = !state.beamBlocked && state.beamAligned && unlocked;
     const thermalMode = level.thermalZones ? activeThermalMode(state.target) : "neutral";
     const efficiency = 1 - state.fogInterference * (level.circuits ? .72 : .82);
-    const harvestRate = levelIndex === 3
-      ? thermalMode === "heat" ? .105 * efficiency : thermalMode === "cool" ? .028 * efficiency : .055 * efficiency
+    const harvestRate = levelIndex === 3 || level.finalChallenge
+      ? thermalMode === "heat" ? (level.finalChallenge ? .078 : .105) * efficiency
+        : thermalMode === "cool" ? (level.finalChallenge ? .018 : .028) * efficiency
+          : (level.finalChallenge ? .038 : .055) * efficiency
       : level.wind ? .04 : level.fog ? .055 * efficiency : .023;
     if (clearPath) selected.charge = clamp(selected.charge + harvestRate * frame, 0, 100);
     if (level.circuits) {
@@ -710,11 +1010,15 @@
         setEndState("lost");
       }
     }
-    state.reserve = level.wind
+    state.reserve = level.finalChallenge
+      ? clamp(state.reserve - (.008 + state.windIntensity * .008) * frame, 0, 100)
+      : level.wind
       ? clamp(state.reserve - (.0055 + state.windIntensity * .004) * frame, 0, 100)
       : level.fog
         ? clamp(state.reserve - (.009 - (state.fogInterference < .1 ? .001 : 0)) * frame, 0, 100)
         : clamp(state.reserve - (level.circuits ? .012 : .006) * frame, 0, 100);
+    updateFinalDoorWindows(dt);
+    updateFinalBeacon(dt);
     if (selected.charge > 0 && Math.random() < .18) emit(selected.x, selected.y - 27, "#ff9d55", 1, 1.1);
     for (const ember of level.embers) {
       if (!ember.collected && Math.random() < .3) emit(ember.x, ember.y, "#6fe8ed", 1, .6);
@@ -733,6 +1037,8 @@
       state.windIntensity = 0;
       state.gustFactor = 0;
       state.gusting = false;
+      state.gustWarning = false;
+      state.gustCountdown = 0;
       state.screenShake = 0;
       return;
     }
@@ -740,11 +1046,19 @@
     const cycle = state.elapsed % period;
     const cycleNumber = Math.floor(state.elapsed / period);
     state.windDirection = cycleNumber % 2 === 0 ? 1 : -1;
-    const gustProgress = (cycle - gustStart) / gustDuration;
+    const phaseShift = level.finalChallenge ? Math.sin(cycleNumber * 2.173) * .75 : 0;
+    const activeGustStart = gustStart + phaseShift;
+    const gustProgress = (cycle - activeGustStart) / gustDuration;
     const gustWave = gustProgress >= 0 && gustProgress <= 1 ? Math.sin(gustProgress * Math.PI) : 0;
     state.gustFactor = gustWave;
     state.gusting = gustWave > .12;
-    state.windIntensity = clamp((base + gustWave * level.wind.gust) / (base + level.wind.gust), 0, 1);
+    const difficulty = level.finalChallenge
+      ? 1 + Math.min(.55, state.elapsed / 180) + state.doorProgress * .07 : 1;
+    state.windIntensity = clamp((base + gustWave * level.wind.gust * difficulty) / (base + level.wind.gust), 0, 1);
+    const nextStart = cycle < activeGustStart ? activeGustStart : period + gustStart;
+    state.gustCountdown = Math.max(0, nextStart - cycle);
+    state.gustWarning = level.finalChallenge && !state.gusting &&
+      state.gustCountdown <= (level.wind.gustWarningLead || 2.5);
     state.screenShake = Math.max(0, (state.windIntensity - .55) * 2.8);
     if (state.gusting && Math.random() < .22 * frame) {
       const x = state.windDirection > 0 ? -8 : W + 8;
@@ -768,7 +1082,7 @@
       if (band.y < Math.min(beamStart.y, beamEnd.y) || band.y > Math.max(beamStart.y, beamEnd.y)) continue;
       const progress = (band.y - beamStart.y) / (beamEnd.y - beamStart.y);
       const beamX = beamStart.x + (beamEnd.x - beamStart.x) * progress;
-      const bandX = band.baseX + Math.sin(state.elapsed * band.speed + band.phase) * band.amplitude;
+      const bandX = fogBandX(band);
       if (beamX >= bandX && beamX <= bandX + band.width) interference = Math.max(interference, .88);
     }
     return interference;
@@ -784,11 +1098,12 @@
     const prism = activePrism();
     const desired = Math.atan2(node.y - 30 - prism.y, node.x - prism.x);
     const difference = Math.atan2(Math.sin(prism.angle - desired), Math.cos(prism.angle - desired));
-    return Math.abs(difference) < .22;
+    return Math.abs(difference) < (level.finalChallenge ? .12 : .22);
   }
 
   function beamHitsObstacle(path) {
-    return (level.lightObstacles || []).some(obstacle => {
+    const obstacles = (level.lightObstacles || []).concat(getMovingObstacles());
+    return obstacles.some(obstacle => {
       for (let i = 1; i < path.length; i++) {
         if (segmentIntersectsRect(path[i - 1], path[i], obstacle)) return true;
       }
@@ -825,6 +1140,23 @@
     return "neutral";
   }
 
+  function getMovingObstacles() {
+    const pace = level.finalChallenge ? 1 + Math.min(.5, state.elapsed / 180) + state.doorProgress * .08 : 1;
+    return (level.movingObstacles || []).map(obstacle => ({
+      ...obstacle,
+      x: obstacle.x + Math.sin(state.elapsed * obstacle.speed * pace + obstacle.phase) * obstacle.amplitude
+    }));
+  }
+
+  function fogBandX(band) {
+    const pace = level.finalChallenge ? 1 + Math.min(.5, state.elapsed / 180) + state.doorProgress * .08 : 1;
+    const primary = Math.sin(state.elapsed * band.speed * pace + band.phase);
+    const secondary = level.finalChallenge
+      ? .28 * Math.sin(state.elapsed * band.speed * pace * 2.71 + band.phase * 1.83 + Math.sin(state.elapsed * .17))
+      : 0;
+    return band.baseX + (primary + secondary) * band.amplitude;
+  }
+
   function draw() {
     ctx.clearRect(0, 0, W, H);
     ctx.save();
@@ -848,7 +1180,71 @@
     drawDoor();
     drawPlayer();
     drawParticles();
+    if (level.finalChallenge && state.game === "won") drawFinalVictory();
+    if (state.paused) drawPauseOverlay();
     drawTouchControls();
+    ctx.restore();
+  }
+
+  function drawFinalLens() {
+    const lens = level.finalLens;
+    const power = state.game === "won" ? 1 : .22 + Math.sin(state.elapsed * 2) * .04;
+    ctx.save();
+    ctx.translate(lens.x, lens.y);
+    ctx.shadowColor = "#ffd98b"; ctx.shadowBlur = 20 * power;
+    ctx.strokeStyle = `rgba(229,211,160,${.6 + power * .3})`; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(0, 0, 57, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 2;
+    for (let radius = 44; radius >= 12; radius -= 8) {
+      ctx.beginPath(); ctx.ellipse(0, 0, radius, radius * .78, state.elapsed * .12, 0, Math.PI * 2); ctx.stroke();
+    }
+    const glow = ctx.createRadialGradient(0, 0, 4, 0, 0, 52);
+    glow.addColorStop(0, `rgba(255,244,197,${power})`);
+    glow.addColorStop(.3, `rgba(255,185,101,${power * .6})`);
+    glow.addColorStop(1, "rgba(255,164,92,0)");
+    ctx.fillStyle = glow; ctx.fillRect(-60, -60, 120, 120);
+    ctx.fillStyle = "#35474c"; ctx.fillRect(-7, -72, 14, 144);
+    ctx.fillStyle = `rgba(255,236,178,${power})`; ctx.fillRect(-4, -48, 8, 96);
+    ctx.shadowBlur = 0;
+    ctx.restore();
+    ctx.fillStyle = "#d8c99b"; ctx.font = "8px monospace"; ctx.textAlign = "center";
+    ctx.fillText("CENTRAL FRESNEL LENS", lens.x, lens.y - 78);
+    ctx.textAlign = "left";
+  }
+
+  function drawFinalVictory() {
+    const lens = level.finalLens;
+    const sweep = Math.sin(state.victoryTimer * .85) * .48;
+    const length = 1500;
+    const halfWidth = .055;
+    const left = { x: lens.x + Math.cos(sweep - halfWidth) * length, y: lens.y + Math.sin(sweep - halfWidth) * length };
+    const right = { x: lens.x + Math.cos(sweep + halfWidth) * length, y: lens.y + Math.sin(sweep + halfWidth) * length };
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    const beam = ctx.createLinearGradient(lens.x, lens.y, (left.x + right.x) / 2, (left.y + right.y) / 2);
+    beam.addColorStop(0, "rgba(255,249,210,.74)");
+    beam.addColorStop(.18, "rgba(255,220,149,.28)");
+    beam.addColorStop(1, "rgba(255,188,112,0)");
+    ctx.fillStyle = beam;
+    ctx.beginPath(); ctx.moveTo(lens.x, lens.y); ctx.lineTo(left.x, left.y); ctx.lineTo(right.x, right.y); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = `rgba(255,226,164,${.08 + Math.sin(state.victoryTimer * 2) * .025})`;
+    ctx.fillRect(30, 200, W - 60, 205);
+    for (let x = 56; x < W - 60; x += 96) {
+      const lit = .18 + .12 * (Math.sin(state.victoryTimer * 2 + x) + 1);
+      ctx.fillStyle = `rgba(255,224,158,${lit})`;
+      ctx.fillRect(x, 226, 9, 7); ctx.fillRect(x + 24, 226, 9, 7);
+    }
+    ctx.restore();
+    drawFinalLens();
+  }
+
+  function drawPauseOverlay() {
+    ctx.save();
+    ctx.fillStyle = "rgba(3,12,20,.72)"; ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#d8f4f0"; ctx.font = "bold 30px monospace"; ctx.fillText("PAUSED", W / 2, H / 2 - 8);
+    ctx.fillStyle = "#8eaeb4"; ctx.font = "11px monospace"; ctx.fillText("PRESS ESC TO RESUME", W / 2, H / 2 + 20);
+    ctx.textAlign = "left";
     ctx.restore();
   }
 
@@ -909,7 +1305,8 @@
     ctx.fillStyle = "#10242b"; ctx.fillRect(112, 268, 107, 86);
     const source = activeSource();
     const lampGlow = ctx.createRadialGradient(source.x, source.y, 3, source.x, source.y, 150);
-    lampGlow.addColorStop(0, "rgba(255,190,103,.35)"); lampGlow.addColorStop(1, "rgba(255,153,79,0)");
+    const glowColor = level.sources && source === level.sources[1] ? "124,230,238" : "255,190,103";
+    lampGlow.addColorStop(0, `rgba(${glowColor},.35)`); lampGlow.addColorStop(1, `rgba(${glowColor},0)`);
     ctx.fillStyle = lampGlow; ctx.fillRect(source.x - 160, source.y - 140, 320, 280);
     // Machinery control cabinet.
     ctx.fillStyle = "#253941"; ctx.fillRect(42, 433, 190, 157);
@@ -938,11 +1335,15 @@
       ctx.fillStyle = "#e0ffff"; ctx.fillRect(second.x - 2, 313, 4, 23);
       ctx.fillStyle = "#68787a"; ctx.fillRect(second.x - 25, 370, 50, 5);
     }
+    if (level.finalChallenge) drawFinalLens();
     // Fine seams in the floor.
     ctx.fillStyle = "#183039"; ctx.fillRect(0, 590, W, 90);
     ctx.fillStyle = "#2c4145"; ctx.fillRect(0, 590, W, 6);
     if (level.wind) {
-      for (const gap of [{ x: 360, w: 115 }, { x: 805, w: 125 }]) {
+      const gaps = level.finalChallenge
+        ? [{ x: 370, w: 55 }, { x: 780, w: 50 }]
+        : [{ x: 360, w: 115 }, { x: 805, w: 125 }];
+      for (const gap of gaps) {
         ctx.fillStyle = "#071925"; ctx.fillRect(gap.x, 590, gap.w, 90);
         for (let i = 0; i < 6; i++) {
           const waveX = gap.x + ((state.elapsed * (25 + i * 5) * state.windDirection + i * 37) % gap.w + gap.w) % gap.w;
@@ -995,7 +1396,7 @@
     for (const band of bands) {
       const progress = (band.y - prism.y) / (end.y - prism.y);
       const beamX = prism.x + (end.x - prism.x) * progress;
-      const bandX = band.baseX + Math.sin(state.elapsed * band.speed + band.phase) * band.amplitude;
+      const bandX = fogBandX(band);
       if (beamX < bandX || beamX > bandX + band.width) continue;
       const kink = 15 + Math.sin(state.elapsed * 5 + band.phase) * 7;
       points.push({ x: beamX + kink, y: band.y }, { x: beamX - kink * .3, y: band.y + 9 });
@@ -1060,7 +1461,7 @@
 
   function drawFog() {
     for (const band of level.fog || []) {
-      const x = band.baseX + Math.sin(state.elapsed * band.speed + band.phase) * band.amplitude;
+      const x = fogBandX(band);
       const drift = Math.sin(state.elapsed * 1.3 + band.phase) * 9;
       ctx.save();
       ctx.fillStyle = band.color;
@@ -1127,7 +1528,7 @@
       if (ember.collected || ember.expired) continue;
       const bob = Math.sin(state.elapsed * 3 + ember.x) * 3;
       ctx.save(); ctx.translate(ember.x, ember.y + bob);
-      const energyAlpha = levelIndex === 2 ? .35 + .65 * ember.energy / 100 : 1;
+      const energyAlpha = levelIndex === 2 || level.finalChallenge ? .35 + .65 * ember.energy / 100 : 1;
       ctx.globalAlpha = energyAlpha;
       ctx.shadowColor = "#62f0f4"; ctx.shadowBlur = 15 * energyAlpha;
       ctx.fillStyle = "#53dfe7"; ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(7, 0); ctx.lineTo(0, 8); ctx.lineTo(-7, 0); ctx.closePath(); ctx.fill();
@@ -1189,7 +1590,7 @@
   }
 
   function drawLightObstacles() {
-    for (const obstacle of level.lightObstacles || []) {
+    for (const obstacle of (level.lightObstacles || []).concat(getMovingObstacles())) {
       ctx.fillStyle = "#263b42"; ctx.fillRect(obstacle.x, obstacle.y, obstacle.w, obstacle.h);
       ctx.fillStyle = "#496168"; ctx.fillRect(obstacle.x + 4, obstacle.y, obstacle.w - 8, obstacle.h);
       ctx.fillStyle = "#172b32"; ctx.fillRect(obstacle.x + 9, obstacle.y + 8, obstacle.w - 18, obstacle.h - 16);
@@ -1378,6 +1779,12 @@
 
   window.addEventListener("keydown", event => {
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    if (key === "Escape" && state.game === "playing") {
+      state.paused = !state.paused;
+      if (state.paused) input.clear();
+      event.preventDefault();
+      return;
+    }
     if (["ArrowLeft", "ArrowRight", "ArrowUp", " ", "e", "r"].includes(key)) event.preventDefault();
     if (!input.has(key)) {
       if (key === "e") doCollectOrTransfer();
@@ -1414,7 +1821,7 @@
       const mirror = level.prisms.find(item => distance({ x: mx, y: my }, item) < 65);
       if (mirror) {
         state.target = mirror.node;
-        mirror.angle += Math.PI / 4;
+        mirror.angle += level.finalChallenge ? Math.PI / 6 : Math.PI / 4;
         emit(mirror.x, mirror.y, "#c2ffff", 10, 2);
       }
     } else if (Math.hypot(mx - level.prism.x, my - level.prism.y) < 65) {
