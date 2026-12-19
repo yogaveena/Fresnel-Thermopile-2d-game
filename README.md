@@ -221,3 +221,15 @@ The visual design helps establish the identity of the Fresnel Thermopile game.
 - Ensure that important gameplay information is easy to notice.
 
 The design aims to create a clear and engaging visual experience.
+
+Level Progression System
+
+The game uses a structured progression system to guide players through different stages.
+
+- Players begin with the first level.
+- Each completed level leads towards the next stage.
+- New challenges are introduced progressively.
+- Previous progress helps players understand later challenges.
+- The progression system gives the game a clear direction.
+
+The goal is to create a rewarding journey from the first level to the final level.
