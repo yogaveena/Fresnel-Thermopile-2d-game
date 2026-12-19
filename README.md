@@ -196,3 +196,15 @@ The project can be expanded with new features and enhancements in future updates
 - Add new interactive puzzle elements.
 
 These improvements will help make the game more engaging and enjoyable.
+
+Game Performance and Optimization
+
+Performance is an important part of creating a smooth gaming experience.
+
+- Keep the game code organized and maintainable.
+- Reduce unnecessary processing during gameplay.
+- Optimize visual elements for smoother performance.
+- Maintain consistent responsiveness across levels.
+- Focus on efficient resource usage.
+
+The goal is to provide a smooth and reliable gameplay experience.
