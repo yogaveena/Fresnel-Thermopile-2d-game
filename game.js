@@ -3,9 +3,10 @@
 
   const canvas = document.getElementById("game");
   const ctx = canvas.getContext("2d");
-  const W = canvas.width;
-  const H = canvas.height;
+  const canvasWidth = canvas.width;
+  const canvasHeight = canvas.height;
 
+  // Level configuration -------------------------------------------------------
   // Level content is data-driven so later rooms can reuse the same engine.
   const LEVELS = [{
     title: "THE FIRST BEACON",
@@ -325,20 +326,21 @@
     ]
   }];
 
+  // Shared runtime state ------------------------------------------------------
   let levelIndex = 0;
   let level = LEVELS[levelIndex];
   const input = new Set();
   const particles = [];
   const stars = Array.from({ length: 75 }, (_, i) => ({
-    x: (i * 197 + 39) % W,
+    x: (i * 197 + 39) % canvasWidth,
     y: 35 + (i * 83) % 255,
     size: i % 7 === 0 ? 2 : 1,
     phase: i * 0.7
   }));
   const player = { x: level.player.x, y: level.player.y, w: 24, h: 38, vx: 0, vy: 0, grounded: false, facing: 1 };
   const state = {
-    reserve: level.startReserve, embers: 0, target: 0, elapsed: 0, game: "playing",
-    doorProgress: 0, fogInterference: 0, transferFlash: 0, interactFlash: 0, lastTime: 0,
+    reserve: level.startReserve, embers: 0, selectedNodeIndex: 0, elapsed: 0, game: "playing",
+    doorProgress: 0, fogInterference: 0, lastTime: 0,
     tokensSecured: 0, windDirection: 1, windIntensity: 0, gustFactor: 0, gusting: false, screenShake: 0,
     transferSequenceIndex: 0, nodeOverload: [], beamBlocked: false, beamAligned: true,
     controlActivated: false, sequenceErrorTimer: 0, sequenceErrorMessage: "",
@@ -354,6 +356,7 @@
   const $ = (id) => document.getElementById(id);
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
+  // Reusable entities and circuit rules --------------------------------------
   class EnergyToken {
     constructor({ x, y }) {
       this.x = x; this.y = y; this.vx = 0; this.vy = 0;
@@ -361,18 +364,19 @@
       this.phase = Math.random() * Math.PI * 2;
     }
 
-    update(frame, platforms, windForce, activeBarriers) {
+    update(frameScale, platforms, windForce, activeBarriers) {
       if (this.secured || this.lost) return;
       const sheltered = activeBarriers.some(barrier => barrier.protects(this.x, this.y));
       const tokenWind = windForce * (level.wind.tokenScale || 1);
-      this.vx = clamp(this.vx + (sheltered ? windForce * .04 : tokenWind) * frame, -3.2, 3.2);
+      this.vx = clamp(this.vx + (sheltered ? windForce * .04 : tokenWind) * frameScale, -3.2, 3.2);
       this.vx *= this.grounded ? (level.wind.tokenGroundFriction || .94) : .997;
-      this.vy = Math.min(8, this.vy + .24 * frame);
+      this.vy = Math.min(8, this.vy + .24 * frameScale);
       const previousBottom = this.y + this.radius;
-      this.x += this.vx * frame;
-      this.y += this.vy * frame;
+      this.x += this.vx * frameScale;
+      this.y += this.vy * frameScale;
       this.grounded = false;
       for (const platform of platforms) {
+        // Tokens land only when descending across a platform's top surface.
         const crossed = previousBottom <= platform.y && this.y + this.radius >= platform.y;
         const horizontal = this.x + this.radius > platform.x && this.x - this.radius < platform.x + platform.w;
         if (this.vy >= 0 && crossed && horizontal) {
@@ -381,7 +385,7 @@
           this.grounded = true;
         }
       }
-      if (this.y > H - 18 || this.x < -this.radius || this.x > W + this.radius) this.lost = true;
+      if (this.y > canvasHeight - 18 || this.x < -this.radius || this.x > canvasWidth + this.radius) this.lost = true;
     }
   }
 
@@ -407,6 +411,7 @@
 
     isNodeUnlocked(index) {
       const node = this.level.nodes[index];
+      // Transfer-gated nodes unlock only after the previous step is completed.
       return node.transferStep === undefined || this.state.transferSequenceIndex > node.transferStep;
     }
 
@@ -435,6 +440,7 @@
       if (!dependenciesMet || source.charge < step.sourceMinimum || destination.charge + step.amount > 100) {
         return { ok: false, reason: "charge" };
       }
+      // Validate the full step before mutating either node's charge.
       source.charge -= step.amount;
       destination.charge += step.amount;
       this.state.transferSequenceIndex++;
@@ -442,6 +448,7 @@
     }
   }
 
+  // Level lifecycle and HUD construction -------------------------------------
   function reset() {
     loadLevel(levelIndex);
   }
@@ -449,9 +456,10 @@
   function loadLevel(index) {
     levelIndex = clamp(index, 0, LEVELS.length - 1);
     level = LEVELS[levelIndex];
+    // Level definitions are reused across restarts, so restore their mutable values here.
     player.x = level.player.x; player.y = level.player.y;
     player.vx = 0; player.vy = 0; player.grounded = false;
-    state.reserve = level.startReserve; state.embers = 0; state.target = 0;
+    state.reserve = level.startReserve; state.embers = 0; state.selectedNodeIndex = 0;
     state.elapsed = 0; state.game = "playing";
     state.doorProgress = 0; state.fogInterference = 0;
     state.tokensSecured = 0; state.windDirection = 1; state.windIntensity = 0;
@@ -542,6 +550,7 @@
     return level.objectives || level.doors || [{ ...level.door, label: "AUXILIARY DOOR", nodes: [0, 1], charge: 25, emberCount: 2 }];
   }
 
+  // Level objectives, completion states, and HUD updates ----------------------
   function emit(x, y, color, count = 1, spread = 1) {
     for (let i = 0; i < count; i++) {
       particles.push({
@@ -600,7 +609,7 @@
     $("main-menu").addEventListener("click", () => loadLevel(0), { once: true });
   }
 
-  function nodeIsActive(node) { return node.charge >= 20; }
+  function isNodeActive(node) { return node.charge >= 20; }
   function doorReady(index = state.doorProgress) {
     const door = getDoors()[index];
     if (!door || index !== state.doorProgress) return false;
@@ -643,6 +652,7 @@
     if (state.doorWindowRemaining[index] > 0) {
       state.doorWindowRemaining[index] = Math.max(0, state.doorWindowRemaining[index] - dt);
       if (state.doorWindowRemaining[index] === 0) {
+        // Expiration costs charge and reserve, but leaves the door available for another attempt.
         const door = getDoors()[index];
         const circuits = door.circuit === "sync" ? [0, 1] : [door.circuit];
         circuits.forEach(circuitIndex => {
@@ -713,9 +723,9 @@
       const unlocked = !circuitManager || circuitManager.isNodeUnlocked(i);
       status.textContent = !unlocked
         ? `LOCKED · ${String.fromCharCode(65 + node.dependencies[0].node)} ≥${node.dependencies[0].charge}`
-        : `${nodeIsActive(node) ? "ACTIVE" : "INACTIVE"} · ${String(Math.round(node.charge)).padStart(2, "0")}`;
+        : `${isNodeActive(node) ? "ACTIVE" : "INACTIVE"} · ${String(Math.round(node.charge)).padStart(2, "0")}`;
       $(`node-${i}-fill`).style.width = `${clamp(node.charge, 0, 100)}%`;
-      status.style.color = state.nodeOverload[i] >= 60 ? "#ff7659" : !unlocked ? "#7edce3" : nodeIsActive(node) ? "#ffac69" : "";
+      status.style.color = state.nodeOverload[i] >= 60 ? "#ff7659" : !unlocked ? "#7edce3" : isNodeActive(node) ? "#ffac69" : "";
     });
     if (circuitManager) {
       level.circuits.forEach((circuit, i) => {
@@ -791,7 +801,8 @@
     }
   }
 
-  function doCollectOrTransfer() {
+  // Player interactions -------------------------------------------------------
+  function collectOrTransfer() {
     if (state.game !== "playing") return;
     const token = energyTokens.find(item => !item.secured && !item.lost && distance(playerCenter(), item) < 42);
     if (token) {
@@ -819,11 +830,9 @@
       if (!result.ok) {
         state.sequenceErrorTimer = 100;
         state.sequenceErrorMessage = result.reason === "sequence" ? "INCORRECT NODE · FOLLOW TRANSFER ORDER" : "SOURCE CHARGE TOO LOW · HARVEST FIRST";
-        state.interactFlash = 20;
         updateHud();
         return;
       }
-      state.transferFlash = 16;
       emit(destination.x, destination.y - 20, level.circuits[destination.circuit].color, 12, 2);
       updateHud();
       return;
@@ -841,7 +850,6 @@
     }
     if (amount > 0) {
       destination.charge += amount;
-      state.transferFlash = 16;
       emit(destination.x, destination.y - 20, "#ffae65", 8, 2);
       updateHud();
     }
@@ -861,7 +869,7 @@
           state.finalBeaconWindow = level.beaconWindow;
           state.finalBeaconProgress = 0;
           emit(level.finalLens.x, level.finalLens.y, "#fff0b0", 28, 4);
-        } else if (!state.finalBeaconArmed) state.interactFlash = 28;
+        }
         updateHud();
         return;
       }
@@ -869,7 +877,6 @@
     const barrier = barriers.find(item => distance(playerCenter(), item.switch) < 82);
     if (barrier) {
       barrier.toggle();
-      state.interactFlash = 24;
       emit(barrier.x, barrier.y + 110, barrier.active ? "#77eaf0" : "#829ba1", 14, 2);
       updateHud();
       return;
@@ -889,17 +896,14 @@
               state.finalBeaconProgress = 0;
               emit(level.finalLens.x, level.finalLens.y, "#fff0b0", 28, 4);
             }
-          } else state.interactFlash = 28;
+          }
           updateHud();
           return;
         }
         const sequenceComplete = state.transferSequenceIndex === level.transferSequence.length;
         if (sequenceComplete && state.embers >= level.requiredEmbers && circuitManager.areCircuitsSynchronized()) {
           state.controlActivated = true;
-          state.interactFlash = 24;
           emit(control.x, control.y, "#80f4e3", 24, 3);
-        } else {
-          state.interactFlash = 28;
         }
         updateHud();
         return;
@@ -917,38 +921,39 @@
       emit(door.x + door.w / 2, door.y + 20, "#78ead5", 18, 3);
       if (state.doorProgress >= getDoors().length && !level.finalChallenge) setEndState("won");
       updateHud();
-    } else {
-      state.interactFlash = 28;
     }
   }
 
   function playerCenter() { return { x: player.x + player.w / 2, y: player.y + player.h / 2 }; }
   function distance(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
 
+  // Simulation and environmental hazards ------------------------------------
   function update(dt) {
-    const frame = dt * 60;
+    const frameScale = dt * 60;
     if (state.game !== "playing") {
-      updateParticles(frame);
+      // The finale freezes hazards after completion while its victory effects play.
+      updateParticles(frameScale);
       if (level.finalChallenge && state.game === "won") {
         state.victoryTimer += dt;
         if (state.victoryTimer >= 6) showFinalVictoryOverlay();
       }
       return;
     }
+    // Pausing stops simulation time without stopping the render loop.
     if (state.paused) return;
     state.elapsed += dt;
     const left = input.has("ArrowLeft") || input.has("a");
     const right = input.has("ArrowRight") || input.has("d");
     const jump = input.has("ArrowUp") || input.has("w");
-    updateWind(frame);
+    updateWind(frameScale);
     const playerWind = level.wind ? state.windDirection * state.windIntensity * .72 : 0;
     player.vx = clamp((right ? 2.5 : 0) - (left ? 2.5 : 0) + playerWind, -3.2, 3.2);
     if (player.vx) player.facing = Math.sign(player.vx);
     if (jump && player.grounded) { player.vy = -8.7; player.grounded = false; }
-    player.x = clamp(player.x + player.vx * frame, 5, W - player.w - 5);
-    player.vy = Math.min(9, player.vy + .42 * frame);
+    player.x = clamp(player.x + player.vx * frameScale, 5, canvasWidth - player.w - 5);
+    player.vy = Math.min(9, player.vy + .42 * frameScale);
     const previousBottom = player.y + player.h;
-    player.y += player.vy * frame;
+    player.y += player.vy * frameScale;
     player.grounded = false;
     for (const platform of level.platforms) {
       const crossed = previousBottom <= platform.y && player.y + player.h >= platform.y;
@@ -959,16 +964,17 @@
         player.grounded = true;
       }
     }
-    if (player.y > H) { player.x = level.player.x; player.y = level.player.y; player.vy = 0; }
+    if (player.y > canvasHeight) { player.x = level.player.x; player.y = level.player.y; player.vy = 0; }
 
+    // Environmental systems update before harvesting and reserve drain.
     if (level.wind) {
       level.embers.forEach(ember => {
         if (ember.collected || ember.expired) return;
-        ember.energy = Math.max(0, ember.energy - .008 * frame);
+        ember.energy = Math.max(0, ember.energy - .008 * frameScale);
         if (ember.energy === 0) ember.expired = true;
       });
       const finalWindScale = level.finalChallenge ? 1 + Math.min(.55, state.elapsed / 180) + state.doorProgress * .07 : 1;
-      energyTokens.forEach(token => token.update(frame, level.platforms,
+      energyTokens.forEach(token => token.update(frameScale, level.platforms,
         state.windDirection * (level.wind.base + state.gustFactor * level.wind.gust * finalWindScale), barriers));
       const recoverable = state.tokensSecured + energyTokens.filter(token => !token.lost && !token.secured).length;
       if (recoverable < (level.finalChallenge ? level.requiredTokens : level.objectives[0].tokensRequired)) setEndState("lost");
@@ -976,30 +982,30 @@
       if (availableEmbers < level.requiredEmbers) setEndState("lost");
     }
 
-    const selected = level.nodes[state.target];
-    state.fogInterference = level.fog ? getFogInterference(selected) : 0;
-    state.beamAligned = isPrismAligned(selected);
+    const selectedNode = level.nodes[state.selectedNodeIndex];
+    state.fogInterference = level.fog ? getFogInterference(selectedNode) : 0;
+    state.beamAligned = isPrismAligned(selectedNode);
     state.beamBlocked = (level.lightObstacles || level.movingObstacles) && state.beamAligned
-      ? beamHitsObstacle(getBeamPath(selected)) : false;
-    const unlocked = !circuitManager || circuitManager.isNodeUnlocked(state.target);
+      ? beamHitsObstacle(getBeamPath(selectedNode)) : false;
+    const unlocked = !circuitManager || circuitManager.isNodeUnlocked(state.selectedNodeIndex);
     const clearPath = !state.beamBlocked && state.beamAligned && unlocked;
-    const thermalMode = level.thermalZones ? activeThermalMode(state.target) : "neutral";
+    const thermalMode = level.thermalZones ? getActiveThermalMode(state.selectedNodeIndex) : "neutral";
     const efficiency = 1 - state.fogInterference * (level.circuits ? .72 : .82);
     const harvestRate = levelIndex === 3 || level.finalChallenge
       ? thermalMode === "heat" ? (level.finalChallenge ? .078 : .105) * efficiency
         : thermalMode === "cool" ? (level.finalChallenge ? .018 : .028) * efficiency
           : (level.finalChallenge ? .038 : .055) * efficiency
       : level.wind ? .04 : level.fog ? .055 * efficiency : .023;
-    if (clearPath) selected.charge = clamp(selected.charge + harvestRate * frame, 0, 100);
+    if (clearPath) selectedNode.charge = clamp(selectedNode.charge + harvestRate * frameScale, 0, 100);
     if (level.circuits) {
       state.nodeOverload.forEach((load, index) => {
-        const mode = activeThermalMode(index);
-        if (mode === "cool") state.nodeOverload[index] = Math.max(0, load - .85 * frame);
-        else if (index === state.target && clearPath && mode === "heat") state.nodeOverload[index] = Math.min(100, load + .18 * frame);
-        else state.nodeOverload[index] = Math.max(0, load - .035 * frame);
-        if (state.nodeOverload[index] >= 60 && Math.random() < .12 * frame) {
+        const mode = getActiveThermalMode(index);
+        if (mode === "cool") state.nodeOverload[index] = Math.max(0, load - .85 * frameScale);
+        else if (index === state.selectedNodeIndex && clearPath && mode === "heat") state.nodeOverload[index] = Math.min(100, load + .18 * frameScale);
+        else state.nodeOverload[index] = Math.max(0, load - .035 * frameScale);
+        if (state.nodeOverload[index] >= 60 && Math.random() < .12 * frameScale) {
           emit(level.nodes[index].x, level.nodes[index].y - 30, "#ff7352", 2, 3);
-        } else if (mode === "cool" && load > 0 && Math.random() < .08 * frame) {
+        } else if (mode === "cool" && load > 0 && Math.random() < .08 * frameScale) {
           emit(level.nodes[index].x, level.nodes[index].y - 30, "#70e8ee", 1, 2);
         }
       });
@@ -1011,28 +1017,26 @@
       }
     }
     state.reserve = level.finalChallenge
-      ? clamp(state.reserve - (.008 + state.windIntensity * .008) * frame, 0, 100)
+      ? clamp(state.reserve - (.008 + state.windIntensity * .008) * frameScale, 0, 100)
       : level.wind
-      ? clamp(state.reserve - (.0055 + state.windIntensity * .004) * frame, 0, 100)
+      ? clamp(state.reserve - (.0055 + state.windIntensity * .004) * frameScale, 0, 100)
       : level.fog
-        ? clamp(state.reserve - (.009 - (state.fogInterference < .1 ? .001 : 0)) * frame, 0, 100)
-        : clamp(state.reserve - (level.circuits ? .012 : .006) * frame, 0, 100);
+        ? clamp(state.reserve - (.009 - (state.fogInterference < .1 ? .001 : 0)) * frameScale, 0, 100)
+        : clamp(state.reserve - (level.circuits ? .012 : .006) * frameScale, 0, 100);
     updateFinalDoorWindows(dt);
     updateFinalBeacon(dt);
-    if (selected.charge > 0 && Math.random() < .18) emit(selected.x, selected.y - 27, "#ff9d55", 1, 1.1);
+    if (selectedNode.charge > 0 && Math.random() < .18) emit(selectedNode.x, selectedNode.y - 27, "#ff9d55", 1, 1.1);
     for (const ember of level.embers) {
       if (!ember.collected && Math.random() < .3) emit(ember.x, ember.y, "#6fe8ed", 1, .6);
     }
     if (state.reserve <= 0) setEndState("lost");
     if (level.wind && state.reserve <= 0) setEndState("lost");
-    if (state.transferFlash > 0) state.transferFlash -= frame;
-    if (state.interactFlash > 0) state.interactFlash -= frame;
-    if (state.sequenceErrorTimer > 0) state.sequenceErrorTimer -= frame;
-    updateParticles(frame);
+    if (state.sequenceErrorTimer > 0) state.sequenceErrorTimer -= frameScale;
+    updateParticles(frameScale);
     updateHud();
   }
 
-  function updateWind(frame) {
+  function updateWind(frameScale) {
     if (!level.wind) {
       state.windIntensity = 0;
       state.gustFactor = 0;
@@ -1060,42 +1064,43 @@
     state.gustWarning = level.finalChallenge && !state.gusting &&
       state.gustCountdown <= (level.wind.gustWarningLead || 2.5);
     state.screenShake = Math.max(0, (state.windIntensity - .55) * 2.8);
-    if (state.gusting && Math.random() < .22 * frame) {
-      const x = state.windDirection > 0 ? -8 : W + 8;
+    if (state.gusting && Math.random() < .22 * frameScale) {
+      const x = state.windDirection > 0 ? -8 : canvasWidth + 8;
       emit(x, 100 + Math.random() * 450, "rgba(165,218,226,.7)", 1, 1.3);
     }
   }
 
-  function updateParticles(frame) {
+  function updateParticles(frameScale) {
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
-      p.x += p.vx * frame; p.y += p.vy * frame; p.life -= frame;
+      p.x += p.vx * frameScale; p.y += p.vy * frameScale; p.life -= frameScale;
       if (p.life <= 0) particles.splice(i, 1);
     }
   }
 
+  // Beam routing, fog interference, and collision geometry --------------------
   function getFogInterference(node) {
     let interference = 0;
-    const beamStart = activePrism();
+    const beamStart = getSelectedPrism();
     const beamEnd = { x: node.x, y: node.y - 30 };
     for (const band of level.fog || []) {
       if (band.y < Math.min(beamStart.y, beamEnd.y) || band.y > Math.max(beamStart.y, beamEnd.y)) continue;
       const progress = (band.y - beamStart.y) / (beamEnd.y - beamStart.y);
       const beamX = beamStart.x + (beamEnd.x - beamStart.x) * progress;
-      const bandX = fogBandX(band);
+      const bandX = getFogBandX(band);
       if (beamX >= bandX && beamX <= bandX + band.width) interference = Math.max(interference, .88);
     }
     return interference;
   }
 
-  function activeSource() {
+  function getActiveLightSource() {
     if (!level.sources) return level.source;
-    return level.sources[level.nodes[state.target].circuit];
+    return level.sources[level.nodes[state.selectedNodeIndex].circuit];
   }
 
   function isPrismAligned(node) {
     if (!level.circuits) return true;
-    const prism = activePrism();
+    const prism = getSelectedPrism();
     const desired = Math.atan2(node.y - 30 - prism.y, node.x - prism.x);
     const difference = Math.atan2(Math.sin(prism.angle - desired), Math.cos(prism.angle - desired));
     return Math.abs(difference) < (level.finalChallenge ? .12 : .22);
@@ -1111,27 +1116,28 @@
     });
   }
 
-  function segmentIntersectsRect(a, b, rect) {
-    const dx = b.x - a.x, dy = b.y - a.y;
-    let min = 0, max = 1;
-    const clips = [
-      [-dx, a.x - rect.x], [dx, rect.x + rect.w - a.x],
-      [-dy, a.y - rect.y], [dy, rect.y + rect.h - a.y]
+  function segmentIntersectsRect(segmentStart, segmentEnd, rectangle) {
+    const dx = segmentEnd.x - segmentStart.x, dy = segmentEnd.y - segmentStart.y;
+    let entryRatio = 0, exitRatio = 1;
+    const edgeTests = [
+      [-dx, segmentStart.x - rectangle.x], [dx, rectangle.x + rectangle.w - segmentStart.x],
+      [-dy, segmentStart.y - rectangle.y], [dy, rectangle.y + rectangle.h - segmentStart.y]
     ];
-    for (const [direction, distanceFromEdge] of clips) {
+    // Clip the segment against each rectangle edge; the remaining interval is the intersection.
+    for (const [direction, distanceToEdge] of edgeTests) {
       if (direction === 0) {
-        if (distanceFromEdge < 0) return false;
+        if (distanceToEdge < 0) return false;
         continue;
       }
-      const progress = distanceFromEdge / direction;
-      if (direction < 0) min = Math.max(min, progress);
-      else max = Math.min(max, progress);
-      if (min > max) return false;
+      const ratio = distanceToEdge / direction;
+      if (direction < 0) entryRatio = Math.max(entryRatio, ratio);
+      else exitRatio = Math.min(exitRatio, ratio);
+      if (entryRatio > exitRatio) return false;
     }
     return true;
   }
 
-  function activeThermalMode(nodeIndex) {
+  function getActiveThermalMode(nodeIndex) {
     for (const zone of level.thermalZones || []) {
       if (!zone.nodes.includes(nodeIndex)) continue;
       const time = (state.elapsed + zone.phase) % zone.period;
@@ -1148,7 +1154,7 @@
     }));
   }
 
-  function fogBandX(band) {
+  function getFogBandX(band) {
     const pace = level.finalChallenge ? 1 + Math.min(.5, state.elapsed / 180) + state.doorProgress * .08 : 1;
     const primary = Math.sin(state.elapsed * band.speed * pace + band.phase);
     const secondary = level.finalChallenge
@@ -1157,12 +1163,14 @@
     return band.baseX + (primary + secondary) * band.amplitude;
   }
 
+  // Canvas rendering ----------------------------------------------------------
   function draw() {
-    ctx.clearRect(0, 0, W, H);
+    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
     ctx.save();
     if (state.screenShake > 0) {
       ctx.translate(Math.sin(state.elapsed * 47) * state.screenShake, Math.cos(state.elapsed * 39) * state.screenShake * .65);
     }
+    // Draw scenery and light first; interactive objects and effects sit above them.
     drawBackground();
     drawRoom();
     drawWindTrails();
@@ -1177,7 +1185,7 @@
     drawNodeLinks();
     drawThermopiles();
     drawCentralControl();
-    drawDoor();
+    drawDoors();
     drawPlayer();
     drawParticles();
     if (level.finalChallenge && state.game === "won") drawFinalVictory();
@@ -1228,8 +1236,8 @@
     ctx.fillStyle = beam;
     ctx.beginPath(); ctx.moveTo(lens.x, lens.y); ctx.lineTo(left.x, left.y); ctx.lineTo(right.x, right.y); ctx.closePath(); ctx.fill();
     ctx.fillStyle = `rgba(255,226,164,${.08 + Math.sin(state.victoryTimer * 2) * .025})`;
-    ctx.fillRect(30, 200, W - 60, 205);
-    for (let x = 56; x < W - 60; x += 96) {
+    ctx.fillRect(30, 200, canvasWidth - 60, 205);
+    for (let x = 56; x < canvasWidth - 60; x += 96) {
       const lit = .18 + .12 * (Math.sin(state.victoryTimer * 2 + x) + 1);
       ctx.fillStyle = `rgba(255,224,158,${lit})`;
       ctx.fillRect(x, 226, 9, 7); ctx.fillRect(x + 24, 226, 9, 7);
@@ -1240,19 +1248,19 @@
 
   function drawPauseOverlay() {
     ctx.save();
-    ctx.fillStyle = "rgba(3,12,20,.72)"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "rgba(3,12,20,.72)"; ctx.fillRect(0, 0, canvasWidth, canvasHeight);
     ctx.textAlign = "center";
-    ctx.fillStyle = "#d8f4f0"; ctx.font = "bold 30px monospace"; ctx.fillText("PAUSED", W / 2, H / 2 - 8);
-    ctx.fillStyle = "#8eaeb4"; ctx.font = "11px monospace"; ctx.fillText("PRESS ESC TO RESUME", W / 2, H / 2 + 20);
+    ctx.fillStyle = "#d8f4f0"; ctx.font = "bold 30px monospace"; ctx.fillText("PAUSED", canvasWidth / 2, canvasHeight / 2 - 8);
+    ctx.fillStyle = "#8eaeb4"; ctx.font = "11px monospace"; ctx.fillText("PRESS ESC TO RESUME", canvasWidth / 2, canvasHeight / 2 + 20);
     ctx.textAlign = "left";
     ctx.restore();
   }
 
   function drawBackground() {
-    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    const sky = ctx.createLinearGradient(0, 0, 0, canvasHeight);
     sky.addColorStop(0, level.wind ? "#182d3e" : "#102f43");
     sky.addColorStop(.58, level.wind ? "#132c3b" : "#0b2937"); sky.addColorStop(1, "#071720");
-    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, canvasWidth, canvasHeight);
     for (const star of stars) {
       ctx.globalAlpha = .25 + .45 * (Math.sin(state.elapsed * 1.2 + star.phase) + 1) / 2;
       ctx.fillStyle = "#b5dce1"; ctx.fillRect(star.x, star.y, star.size, star.size);
@@ -1260,20 +1268,20 @@
     ctx.globalAlpha = 1;
     // Ocean through the lighthouse's arched window.
     ctx.save();
-    ctx.beginPath(); ctx.rect(0, 195, W, 210); ctx.clip();
+    ctx.beginPath(); ctx.rect(0, 195, canvasWidth, 210); ctx.clip();
     const sea = ctx.createLinearGradient(0, 240, 0, 405);
     sea.addColorStop(0, level.wind ? "#1b3c50" : "#123b4b"); sea.addColorStop(1, "#071b2a");
-    ctx.fillStyle = sea; ctx.fillRect(0, 195, W, 210);
+    ctx.fillStyle = sea; ctx.fillRect(0, 195, canvasWidth, 210);
     for (let i = 0; i < 10; i++) {
       const y = 257 + i * 14;
       const speed = level.wind ? 24 + i * 6 : 10 + i * 2;
       const offset = (state.elapsed * speed * state.windDirection) % 175;
       ctx.globalAlpha = level.wind ? .12 + i * .009 : .09 + i * .006;
       ctx.fillStyle = i % 2 ? "#65d2d3" : "#b2c5bd";
-      for (let x = -200 + offset; x < W; x += 230) ctx.fillRect(x, y, 108 + (i % 3) * 28, 1 + (i % 2));
+      for (let x = -200 + offset; x < canvasWidth; x += 230) ctx.fillRect(x, y, 108 + (i % 3) * 28, 1 + (i % 2));
     }
     ctx.globalAlpha = 1;
-    ctx.fillStyle = "#071925"; ctx.fillRect(0, 383, W, 22);
+    ctx.fillStyle = "#071925"; ctx.fillRect(0, 383, canvasWidth, 22);
     ctx.restore();
     // Moonlit glimmer and distant headland.
     ctx.fillStyle = "#0a202b";
@@ -1284,15 +1292,15 @@
 
   function drawRoom() {
     ctx.fillStyle = "#142a34";
-    ctx.fillRect(0, 0, 17, H); ctx.fillRect(W - 17, 0, 17, H);
+    ctx.fillRect(0, 0, 17, canvasHeight); ctx.fillRect(canvasWidth - 17, 0, 17, canvasHeight);
     ctx.fillStyle = "#1a333d";
-    ctx.fillRect(0, 0, W, 16); ctx.fillRect(0, 408, W, 11);
+    ctx.fillRect(0, 0, canvasWidth, 16); ctx.fillRect(0, 408, canvasWidth, 11);
     // Masonry seams and subtle lighthouse interior texture.
     ctx.strokeStyle = "rgba(150,195,195,.055)"; ctx.lineWidth = 1;
     for (let y = 24; y < 406; y += 42) {
-      ctx.beginPath(); ctx.moveTo(18, y); ctx.lineTo(W - 18, y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(18, y); ctx.lineTo(canvasWidth - 18, y); ctx.stroke();
       const shift = (Math.floor(y / 42) % 2) * 55;
-      for (let x = 25 + shift; x < W; x += 110) {
+      for (let x = 25 + shift; x < canvasWidth; x += 110) {
         ctx.beginPath(); ctx.moveTo(x, y - 42); ctx.lineTo(x, y); ctx.stroke();
       }
     }
@@ -1303,7 +1311,7 @@
     ctx.fillStyle = "#203943"; ctx.fillRect(95, 250, 140, 123);
     ctx.fillStyle = "#344951"; ctx.fillRect(105, 261, 120, 100);
     ctx.fillStyle = "#10242b"; ctx.fillRect(112, 268, 107, 86);
-    const source = activeSource();
+    const source = getActiveLightSource();
     const lampGlow = ctx.createRadialGradient(source.x, source.y, 3, source.x, source.y, 150);
     const glowColor = level.sources && source === level.sources[1] ? "124,230,238" : "255,190,103";
     lampGlow.addColorStop(0, `rgba(${glowColor},.35)`); lampGlow.addColorStop(1, `rgba(${glowColor},0)`);
@@ -1337,8 +1345,8 @@
     }
     if (level.finalChallenge) drawFinalLens();
     // Fine seams in the floor.
-    ctx.fillStyle = "#183039"; ctx.fillRect(0, 590, W, 90);
-    ctx.fillStyle = "#2c4145"; ctx.fillRect(0, 590, W, 6);
+    ctx.fillStyle = "#183039"; ctx.fillRect(0, 590, canvasWidth, 90);
+    ctx.fillStyle = "#2c4145"; ctx.fillRect(0, 590, canvasWidth, 6);
     if (level.wind) {
       const gaps = level.finalChallenge
         ? [{ x: 370, w: 55 }, { x: 780, w: 50 }]
@@ -1352,14 +1360,14 @@
       }
     }
     ctx.strokeStyle = "rgba(157,194,188,.1)";
-    for (let x = 35; x < W; x += 65) { ctx.beginPath(); ctx.moveTo(x, 599); ctx.lineTo(x, 680); ctx.stroke(); }
-    for (let y = 620; y < 680; y += 26) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    for (let x = 35; x < canvasWidth; x += 65) { ctx.beginPath(); ctx.moveTo(x, 599); ctx.lineTo(x, 680); ctx.stroke(); }
+    for (let y = 620; y < 680; y += 26) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvasWidth, y); ctx.stroke(); }
   }
 
   function drawBeam() {
-    const target = level.nodes[state.target];
+    const selectedNode = level.nodes[state.selectedNodeIndex];
     const pulse = .63 + Math.sin(state.elapsed * 4) * .06;
-    const path = getBeamPath(target);
+    const path = getBeamPath(selectedNode);
     ctx.save();
     ctx.shadowColor = state.beamBlocked ? "#ff655d" : "#ffae64"; ctx.shadowBlur = 18;
     ctx.globalAlpha = pulse;
@@ -1380,11 +1388,11 @@
     drawPrism();
   }
 
-  function getBeamPath(target) {
-    const prism = activePrism();
-    const end = { x: target.x, y: target.y - 30 };
-    const source = activeSource();
-    if (level.circuits && !isPrismAligned(target)) {
+  function getBeamPath(selectedNode) {
+    const prism = getSelectedPrism();
+    const end = { x: selectedNode.x, y: selectedNode.y - 30 };
+    const source = getActiveLightSource();
+    if (level.circuits && !isPrismAligned(selectedNode)) {
       return [source, prism, {
         x: prism.x + Math.cos(prism.angle) * 260,
         y: prism.y + Math.sin(prism.angle) * 260
@@ -1393,10 +1401,11 @@
     const points = [source, prism];
     const bands = (level.fog || []).filter(band => band.y > prism.y && band.y < end.y)
       .sort((a, b) => a.y - b.y);
+    // A band crossing the beam adds a small visible kink while preserving the node target.
     for (const band of bands) {
       const progress = (band.y - prism.y) / (end.y - prism.y);
       const beamX = prism.x + (end.x - prism.x) * progress;
-      const bandX = fogBandX(band);
+      const bandX = getFogBandX(band);
       if (beamX < bandX || beamX > bandX + band.width) continue;
       const kink = 15 + Math.sin(state.elapsed * 5 + band.phase) * 7;
       points.push({ x: beamX + kink, y: band.y }, { x: beamX - kink * .3, y: band.y + 9 });
@@ -1427,8 +1436,8 @@
     return points[points.length - 1];
   }
 
-  function activePrism() {
-    return level.prisms ? level.prisms[state.target] : level.prism;
+  function getSelectedPrism() {
+    return level.prisms ? level.prisms[state.selectedNodeIndex] : level.prism;
   }
 
   function traceBeam(points) {
@@ -1438,12 +1447,12 @@
   }
 
   function drawPrism() {
-    const mirrors = level.prisms || [{ ...level.prism, node: state.target }];
+    const mirrors = level.prisms || [{ ...level.prism, node: state.selectedNodeIndex }];
     mirrors.forEach((mirror, i) => {
       const { x, y } = mirror;
-      const selected = level.prisms ? i === state.target : true;
+      const selected = level.prisms ? i === state.selectedNodeIndex : true;
       ctx.save(); ctx.translate(x, y);
-      ctx.rotate(level.prisms ? mirror.angle : (state.target === 0 ? -.38 : .38));
+      ctx.rotate(level.prisms ? mirror.angle : (state.selectedNodeIndex === 0 ? -.38 : .38));
       ctx.shadowColor = selected ? "#8ff8ff" : "#477a83"; ctx.shadowBlur = selected ? 16 : 7;
       ctx.fillStyle = selected ? "rgba(116,231,236,.2)" : "rgba(116,180,190,.1)";
       ctx.strokeStyle = selected ? "#a9f6f2" : "#6e9a9f"; ctx.lineWidth = selected ? 2 : 1;
@@ -1461,7 +1470,7 @@
 
   function drawFog() {
     for (const band of level.fog || []) {
-      const x = fogBandX(band);
+      const x = getFogBandX(band);
       const drift = Math.sin(state.elapsed * 1.3 + band.phase) * 9;
       ctx.save();
       ctx.fillStyle = band.color;
@@ -1540,7 +1549,7 @@
   function drawThermopiles() {
     level.nodes.forEach((node, i) => {
       const unlocked = !circuitManager || circuitManager.isNodeUnlocked(i);
-      const active = nodeIsActive(node) && unlocked;
+      const active = isNodeActive(node) && unlocked;
       const nodeColor = level.circuits ? level.circuits[node.circuit].color : "#ff9b55";
       const charge = node.charge / 100;
       const glow = ctx.createRadialGradient(node.x, node.y - 35, 2, node.x, node.y - 35, 56);
@@ -1557,7 +1566,7 @@
       ctx.fillStyle = "#a7bbb6"; ctx.font = "9px monospace"; ctx.textAlign = "center";
       ctx.fillText(`NODE ${String.fromCharCode(65 + i)}`, node.x, node.y - 53);
       ctx.textAlign = "left";
-      if (state.target === i) {
+      if (state.selectedNodeIndex === i) {
         ctx.strokeStyle = "rgba(255,191,119,.7)"; ctx.strokeRect(node.x - 35, node.y - 52, 70, 57);
       }
     });
@@ -1623,7 +1632,7 @@
     ctx.restore();
   }
 
-  function drawDoor() {
+  function drawDoors() {
     getDoors().forEach((d, i) => {
       const open = i < state.doorProgress || state.game === "won";
       if (levelIndex === 2) {
@@ -1677,7 +1686,7 @@
     for (let i = 0; i < 28; i++) {
       const speed = 42 + (i % 7) * 13;
       const rawX = i * 53 + state.elapsed * speed * state.windDirection;
-      const x = ((rawX % (W + 80)) + (W + 80)) % (W + 80) - 40;
+      const x = ((rawX % (canvasWidth + 80)) + (canvasWidth + 80)) % (canvasWidth + 80) - 40;
       const y = 90 + (i * 47) % 475 + Math.sin(state.elapsed * 2 + i) * 7;
       ctx.beginPath();
       ctx.moveTo(x, y);
@@ -1787,7 +1796,7 @@
     }
     if (["ArrowLeft", "ArrowRight", "ArrowUp", " ", "e", "r"].includes(key)) event.preventDefault();
     if (!input.has(key)) {
-      if (key === "e") doCollectOrTransfer();
+      if (key === "e") collectOrTransfer();
       if (key === " " || key === "Spacebar") interact();
       if (key === "r") reset();
     }
@@ -1798,10 +1807,11 @@
     input.delete(key);
   });
   window.addEventListener("blur", () => input.clear());
+  // Convert browser coordinates to canvas coordinates before testing controls.
   canvas.addEventListener("click", event => {
     const rect = canvas.getBoundingClientRect();
-    const mx = (event.clientX - rect.left) * W / rect.width;
-    const my = (event.clientY - rect.top) * H / rect.height;
+    const mx = (event.clientX - rect.left) * canvasWidth / rect.width;
+    const my = (event.clientY - rect.top) * canvasHeight / rect.height;
     const switchBarrier = barriers.find(barrier => distance({ x: mx, y: my }, barrier.switch) < 34);
     if (switchBarrier) {
       switchBarrier.toggle();
@@ -1820,30 +1830,30 @@
     if (level.prisms) {
       const mirror = level.prisms.find(item => distance({ x: mx, y: my }, item) < 65);
       if (mirror) {
-        state.target = mirror.node;
+        state.selectedNodeIndex = mirror.node;
         mirror.angle += level.finalChallenge ? Math.PI / 6 : Math.PI / 4;
         emit(mirror.x, mirror.y, "#c2ffff", 10, 2);
       }
     } else if (Math.hypot(mx - level.prism.x, my - level.prism.y) < 65) {
-      state.target = (state.target + 1) % level.nodes.length;
+      state.selectedNodeIndex = (state.selectedNodeIndex + 1) % level.nodes.length;
       emit(level.prism.x, level.prism.y, "#c2ffff", 10, 2);
     }
   });
   canvas.addEventListener("pointerdown", event => {
     if (event.pointerType !== "mouse" || !level.prisms) return;
     const rect = canvas.getBoundingClientRect();
-    const point = { x: (event.clientX - rect.left) * W / rect.width, y: (event.clientY - rect.top) * H / rect.height };
+    const point = { x: (event.clientX - rect.left) * canvasWidth / rect.width, y: (event.clientY - rect.top) * canvasHeight / rect.height };
     draggingMirror = level.prisms.find(mirror => distance(point, mirror) < 38) || null;
     if (draggingMirror) {
-      state.target = draggingMirror.node;
+      state.selectedNodeIndex = draggingMirror.node;
       canvas.setPointerCapture(event.pointerId);
     }
   });
   canvas.addEventListener("pointermove", event => {
     if (!draggingMirror) return;
     const rect = canvas.getBoundingClientRect();
-    draggingMirror.x = clamp((event.clientX - rect.left) * W / rect.width, 40, W - 40);
-    draggingMirror.y = clamp((event.clientY - rect.top) * H / rect.height, 70, 480);
+    draggingMirror.x = clamp((event.clientX - rect.left) * canvasWidth / rect.width, 40, canvasWidth - 40);
+    draggingMirror.y = clamp((event.clientY - rect.top) * canvasHeight / rect.height, 70, 480);
   });
   canvas.addEventListener("pointerup", () => { draggingMirror = null; });
   canvas.addEventListener("pointercancel", () => { draggingMirror = null; });
@@ -1855,8 +1865,8 @@
   canvas.addEventListener("pointerdown", event => {
     if (event.pointerType !== "touch") return;
     const rect = canvas.getBoundingClientRect();
-    const mx = (event.clientX - rect.left) * W / rect.width;
-    const my = (event.clientY - rect.top) * H / rect.height;
+    const mx = (event.clientX - rect.left) * canvasWidth / rect.width;
+    const my = (event.clientY - rect.top) * canvasHeight / rect.height;
     if (my >= 533 && my <= 575 && mx >= 24 && mx <= 62) {
       input.add("a");
     } else if (my >= 533 && my <= 575 && mx >= 68 && mx <= 106) {
@@ -1864,7 +1874,7 @@
     } else if (my >= 489 && my <= 529 && mx >= 46 && mx <= 84) {
       input.add("w");
     } else if (distance({ x: mx, y: my }, playerCenter()) < 68) {
-      doCollectOrTransfer();
+      collectOrTransfer();
     } else if (getDoors().some(door => distance({ x: mx, y: my }, { x: door.x + door.w / 2, y: door.y + door.h / 2 }) < 90)) {
       interact();
     }
