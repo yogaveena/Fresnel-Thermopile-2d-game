@@ -134,3 +134,16 @@ Used as the primary code editor for development and debugging.
 GitHub
 
 Used for source code management, version control, and project hosting.
+
+User Experience
+
+Fresnel Thermopile focuses on providing an engaging and accessible gaming experience.
+
+- Simple and understandable controls.
+- Clear level objectives.
+- Interactive game elements.
+- Smooth transitions between stages.
+- Increasing difficulty across levels.
+- Immediate feedback for player actions.
+
+The design aims to make the game enjoyable while encouraging exploration and problem-solving.
