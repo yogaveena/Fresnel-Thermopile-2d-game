@@ -87,6 +87,24 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 680; im
 .wind-arrow { display: grid; place-items: center; width: 19px; height: 20px; color: #8de5e7; font-size: 19px; transition: transform .3s ease; }
 .barrier-signal { width: 8px; height: 8px; flex: 0 0 auto; border-radius: 50%; background: #61747b; }
 .barrier-indicator.active .barrier-signal { background: #66e4ed; box-shadow: 0 0 8px #66e4ed; }
+.circuit-panel { display: none; grid-template-columns: repeat(2, minmax(76px, 1fr)); gap: 5px 9px; width: 218px; padding: 6px 8px; border: 1px solid rgba(184,218,223,.14); border-radius: 3px; background: var(--panel); }
+.circuit-panel.visible { display: grid; }
+.circuit-meter { min-width: 0; }
+.circuit-meter-heading { display: flex; justify-content: space-between; gap: 4px; color: #a7bcc0; font: 7px "DM Mono", Consolas, monospace; letter-spacing: .04em; }
+.circuit-meter-heading strong { color: #ffb267; font-size: 8px; font-weight: 500; }
+.circuit-meter:nth-child(2) .circuit-meter-heading strong { color: #79e1e8; }
+.circuit-track { height: 4px; margin-top: 4px; overflow: hidden; border-radius: 4px; background: #293d45; }
+.circuit-track i { display: block; width: 0; height: 100%; background: #ff9a4f; transition: width .2s ease; }
+.circuit-meter:nth-child(2) .circuit-track i { background: #68dce5; }
+.sequence-line { grid-column: 1 / -1; color: #8da7ae; font: 7px "DM Mono", Consolas, monospace; letter-spacing: .035em; white-space: nowrap; }
+.overload-indicator { display: none; align-items: center; gap: 7px; min-height: 34px; padding: 5px 8px; border: 1px solid rgba(184,218,223,.14); border-radius: 3px; background: var(--panel); }
+.overload-indicator.visible { display: flex; }
+.overload-indicator b, .overload-indicator small { display: block; font: 8px "DM Mono", Consolas, monospace; letter-spacing: .04em; white-space: nowrap; }
+.overload-indicator b { color: #c6d6d8; }
+.overload-indicator small { margin-top: 3px; color: #7e9ba8; font-size: 7px; }
+.overload-signal { width: 8px; height: 8px; flex: 0 0 auto; border-radius: 50%; background: #6be2c8; box-shadow: 0 0 7px #6be2c8; }
+.overload-indicator.warning { border-color: rgba(255,132,88,.5); }
+.overload-indicator.warning .overload-signal { background: #ff805b; box-shadow: 0 0 10px #ff805b; animation: fog-pulse .45s infinite alternate; }
 
 .bottom-hud { position: relative; inset: auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 15px; pointer-events: none; background: rgba(5, 16, 25, .96); }
 .node-panel, .door-readout { padding: 9px 11px; border: 1px solid rgba(184,218,223,.14); border-radius: 3px; background: var(--panel); backdrop-filter: blur(4px); }
@@ -125,6 +143,7 @@ kbd { display: inline-grid; place-items: center; min-width: 19px; height: 19px; 
   .masthead > div:first-child { grid-column: 1; grid-row: 1; }
   .level-tag { grid-column: 2; grid-row: 1; text-align: right; }
   .level-select { grid-column: 1 / -1; justify-self: end; }
+  .level-button { padding: 7px 8px; }
 }
 
 @media (max-width: 760px) {
@@ -134,6 +153,7 @@ kbd { display: inline-grid; place-items: center; min-width: 19px; height: 19px; 
   .level-select { width: 100%; }
   .level-button { flex: 1; justify-content: center; padding: 7px 5px; font-size: 7px; }
   .top-hud { inset: 7px 7px auto; gap: 5px; }
+  .top-hud { flex-wrap: wrap; }
   .meter-card { padding: 6px 7px; }
   .energy-card { width: min(35vw, 170px); }
   .ember-card { width: min(31vw, 150px); }
@@ -155,6 +175,12 @@ kbd { display: inline-grid; place-items: center; min-width: 19px; height: 19px; 
   .wind-indicator b, .barrier-indicator b { font-size: 6px; }
   .wind-indicator small, .barrier-indicator small { font-size: 5px; }
   .wind-arrow { width: 12px; font-size: 14px; }
+  .circuit-panel { width: min(52vw, 190px); grid-template-columns: repeat(2, minmax(60px, 1fr)); gap: 4px; padding: 4px; }
+  .circuit-meter-heading, .sequence-line { font-size: 5px; }
+  .circuit-meter-heading strong { font-size: 6px; }
+  .overload-indicator { min-height: 28px; padding: 4px; gap: 4px; }
+  .overload-indicator b { font-size: 6px; }
+  .overload-indicator small { font-size: 5px; }
   .bottom-hud { gap: 5px; padding: 7px; }
   .node-panel, .door-readout { padding: 6px; }
   .node-panel { width: 47%; min-width: 0; gap: 5px; grid-auto-flow: row; grid-template-rows: none; grid-template-columns: 1fr; }

@@ -19,6 +19,7 @@
         <button class="level-button active" data-level="0" type="button">01 <span>FIRST BEACON</span></button>
         <button class="level-button" data-level="1" type="button">02 <span>SHIFTING FOG</span></button>
         <button class="level-button" data-level="2" type="button">03 <span>WINDWARD LIGHTHOUSE</span></button>
+        <button class="level-button" data-level="3" type="button">04 <span>FRACTURED PRISM</span></button>
       </nav>
     </header>
 
@@ -48,6 +49,10 @@
         </div>
         <div id="barrier-indicator" class="barrier-indicator" aria-live="polite">
           <span class="barrier-signal"></span><span><b>BARRIERS</b><small id="barrier-status">0 / 2 ACTIVE</small></span>
+        </div>
+        <div id="circuit-panel" class="circuit-panel"></div>
+        <div id="overload-indicator" class="overload-indicator" aria-live="polite">
+          <span class="overload-signal"></span><span><b>THERMAL LOAD</b><small id="overload-status">STABLE · 0%</small></span>
         </div>
         <button id="restart" class="restart-button" type="button" aria-label="Restart level" title="Restart level (R)">↻</button>
       </div>

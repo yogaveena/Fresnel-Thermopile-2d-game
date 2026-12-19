@@ -124,6 +124,87 @@
       { x: 876, y: 416 }
     ],
     wind: { base: .0025, gust: .048, period: 12, gustStart: 5.5, gustDuration: 3.5 }
+  }, {
+    title: "THE FRACTURED PRISM",
+    shortTitle: "THE FRACTURED PRISM",
+    startReserve: 96,
+    requiredEmbers: 3,
+    player: { x: 70, y: 534 },
+    platforms: [
+      { x: 0, y: 590, w: 1200, h: 90, type: "floor" },
+      { x: 205, y: 520, w: 120, h: 16 },
+      { x: 350, y: 465, w: 118, h: 16 },
+      { x: 490, y: 520, w: 110, h: 16 },
+      { x: 630, y: 465, w: 118, h: 16 },
+      { x: 770, y: 520, w: 112, h: 16 },
+      { x: 910, y: 465, w: 125, h: 16 },
+      { x: 285, y: 565, w: 64, h: 25, type: "machine" },
+      { x: 405, y: 565, w: 64, h: 25, type: "machine" },
+      { x: 525, y: 565, w: 64, h: 25, type: "machine" },
+      { x: 895, y: 565, w: 64, h: 25, type: "machine" },
+      { x: 775, y: 565, w: 64, h: 25, type: "machine" },
+      { x: 655, y: 565, w: 64, h: 25, type: "machine" }
+    ],
+    embers: [
+      { x: 245, y: 491, collected: false },
+      { x: 500, y: 491, collected: false },
+      { x: 825, y: 491, collected: false },
+      { x: 976, y: 436, collected: false }
+    ],
+    nodes: [
+      { x: 317, y: 545, charge: 0, circuit: 0, dependencies: [] },
+      { x: 437, y: 545, charge: 0, circuit: 0, dependencies: [{ node: 0, charge: 25 }], transferStep: 0 },
+      { x: 557, y: 545, charge: 0, circuit: 0, dependencies: [{ node: 1, charge: 30 }], transferStep: 2 },
+      { x: 927, y: 545, charge: 0, circuit: 1, dependencies: [] },
+      { x: 807, y: 545, charge: 0, circuit: 1, dependencies: [{ node: 3, charge: 28 }], transferStep: 1 },
+      { x: 687, y: 545, charge: 0, circuit: 1, dependencies: [{ node: 4, charge: 34 }], transferStep: 3 }
+    ],
+    sources: [
+      { x: 165, y: 345, label: "BEACON I", color: "#ffbf70" },
+      { x: 1035, y: 345, label: "BEACON II", color: "#7ce6ee" }
+    ],
+    prisms: [
+      { x: 250, y: 315, node: 0, circuit: 0, startAngle: .463 },
+      { x: 390, y: 285, node: 1, circuit: 0, startAngle: .584 },
+      { x: 555, y: 315, node: 2, circuit: 0, startAngle: .776 },
+      { x: 975, y: 315, node: 3, circuit: 1, startAngle: 1.022 },
+      { x: 835, y: 285, node: 4, circuit: 1, startAngle: .907 },
+      { x: 675, y: 315, node: 5, circuit: 1, startAngle: .726 }
+    ],
+    circuits: [
+      { label: "CIRCUIT I", nodes: [0, 1, 2], requiredEnergy: 70, minNodeCharge: 12, color: "#ff9f56" },
+      { label: "CIRCUIT II", nodes: [3, 4, 5], requiredEnergy: 82, minNodeCharge: 14, color: "#68dfe9" }
+    ],
+    transferSequence: [
+      { from: 0, to: 1, amount: 12, sourceMinimum: 25 },
+      { from: 3, to: 4, amount: 14, sourceMinimum: 28 },
+      { from: 1, to: 2, amount: 12, sourceMinimum: 30 },
+      { from: 4, to: 5, amount: 14, sourceMinimum: 34 }
+    ],
+    objectives: [
+      { x: 955, y: 493, w: 42, h: 97, label: "AUX I", circuit: 0, nodes: [0, 1, 2], emberCount: 1 },
+      { x: 1020, y: 493, w: 42, h: 97, label: "AUX II", circuit: 1, nodes: [3, 4, 5], emberCount: 2 },
+      { x: 1085, y: 493, w: 42, h: 97, label: "AUX III", circuit: "sync", nodes: [0, 1, 2, 3, 4, 5], emberCount: 3 }
+    ],
+    synchronizationTolerance: 12,
+    centralControl: { x: 600, y: 493, w: 54, h: 88 },
+    lightObstacles: [
+      { x: 405, y: 365, w: 34, h: 112 },
+      { x: 565, y: 355, w: 34, h: 122 },
+      { x: 785, y: 365, w: 34, h: 112 },
+      { x: 625, y: 355, w: 34, h: 122 }
+    ],
+    thermalZones: [
+      { x: 380, y: 470, w: 145, h: 100, type: "heat", nodes: [1, 2], period: 12, duration: 5, phase: 0 },
+      { x: 300, y: 470, w: 290, h: 100, type: "cool", nodes: [0, 1, 2], period: 12, duration: 4, phase: 6 },
+      { x: 760, y: 470, w: 145, h: 100, type: "heat", nodes: [4, 5], period: 12, duration: 5, phase: 6 },
+      { x: 670, y: 470, w: 290, h: 100, type: "cool", nodes: [3, 4, 5], period: 12, duration: 4, phase: 0 }
+    ],
+    fog: [
+      { y: 368, width: 185, baseX: 420, amplitude: 170, speed: .32, phase: .4, color: "rgba(120,174,191,.17)" },
+      { y: 435, width: 210, baseX: 700, amplitude: 240, speed: .27, phase: 2, color: "rgba(169,181,190,.18)" },
+      { y: 320, width: 155, baseX: 825, amplitude: 180, speed: .21, phase: 4, color: "rgba(108,158,183,.12)" }
+    ]
   }];
 
   let levelIndex = 0;
@@ -140,11 +221,14 @@
   const state = {
     reserve: level.startReserve, embers: 0, target: 0, elapsed: 0, game: "playing",
     doorProgress: 0, fogInterference: 0, transferFlash: 0, interactFlash: 0, lastTime: 0,
-    tokensSecured: 0, windDirection: 1, windIntensity: 0, gustFactor: 0, gusting: false, screenShake: 0
+    tokensSecured: 0, windDirection: 1, windIntensity: 0, gustFactor: 0, gusting: false, screenShake: 0,
+    transferSequenceIndex: 0, nodeOverload: [], beamBlocked: false, beamAligned: true,
+    controlActivated: false, sequenceErrorTimer: 0, sequenceErrorMessage: ""
   };
   const energyTokens = [];
   const barriers = [];
   let draggingMirror = null;
+  let circuitManager = null;
   const $ = (id) => document.getElementById(id);
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
@@ -192,6 +276,49 @@
     }
   }
 
+  class CircuitManager {
+    constructor(levelData, gameState) {
+      this.level = levelData;
+      this.state = gameState;
+    }
+
+    isNodeUnlocked(index) {
+      const node = this.level.nodes[index];
+      return node.transferStep === undefined || this.state.transferSequenceIndex > node.transferStep;
+    }
+
+    circuitEnergy(index) {
+      return this.level.circuits[index].nodes.reduce((total, nodeIndex) => total + this.level.nodes[nodeIndex].charge, 0);
+    }
+
+    isCircuitPowered(index) {
+      const circuit = this.level.circuits[index];
+      return this.circuitEnergy(index) >= circuit.requiredEnergy &&
+        circuit.nodes.every(nodeIndex => this.level.nodes[nodeIndex].charge >= circuit.minNodeCharge);
+    }
+
+    areCircuitsSynchronized() {
+      return this.level.circuits.every((_, index) => this.isCircuitPowered(index)) &&
+        Math.abs(this.circuitEnergy(0) - this.circuitEnergy(1)) <= this.level.synchronizationTolerance;
+    }
+
+    transferAt(destinationIndex) {
+      const step = this.level.transferSequence[this.state.transferSequenceIndex];
+      if (!step || step.to !== destinationIndex) return { ok: false, reason: "sequence" };
+      const source = this.level.nodes[step.from];
+      const destination = this.level.nodes[step.to];
+      const dependenciesMet = destination.dependencies.every(dependency =>
+        this.level.nodes[dependency.node].charge >= dependency.charge);
+      if (!dependenciesMet || source.charge < step.sourceMinimum || destination.charge + step.amount > 100) {
+        return { ok: false, reason: "charge" };
+      }
+      source.charge -= step.amount;
+      destination.charge += step.amount;
+      this.state.transferSequenceIndex++;
+      return { ok: true, step };
+    }
+  }
+
   function reset() {
     loadLevel(levelIndex);
   }
@@ -206,9 +333,14 @@
     state.doorProgress = 0; state.fogInterference = 0;
     state.tokensSecured = 0; state.windDirection = 1; state.windIntensity = 0;
     state.gustFactor = 0; state.gusting = false; state.screenShake = 0;
+    state.target = 0;
+    state.transferSequenceIndex = 0; state.nodeOverload = level.nodes.map(() => 0);
+    state.beamBlocked = false; state.beamAligned = true; state.controlActivated = false;
+    state.sequenceErrorTimer = 0; state.sequenceErrorMessage = "";
     draggingMirror = null;
     level.nodes.forEach(node => { node.charge = 0; });
     (level.prisms || []).forEach(mirror => { mirror.angle = mirror.startAngle; });
+    circuitManager = level.circuits ? new CircuitManager(level, state) : null;
     level.embers.forEach(ember => {
       ember.collected = false;
       if (levelIndex === 2) { ember.energy = 100; ember.expired = false; }
@@ -225,16 +357,20 @@
       ? "Aim at both nodes. E gathers embers or transfers charge. Power both nodes, collect 2, then use SPACE at the door."
       : levelIndex === 1
         ? "Watch the moving fog for CLEAR paths. Aim each node; E transfers charge. Collect 2 embers, then power AUX 1 before AUX 2."
-        : "Catch 2 fading embers, secure 2 of 4 tokens with E, charge all four nodes. Space toggles barriers and powers the core.";
+        : levelIndex === 2
+          ? "Catch 2 fading embers, secure 2 of 4 tokens with E, charge all four nodes. Space toggles barriers and powers the core."
+          : "Harvest roots A and D. E-transfer A→B, D→E, B→C, E→F in order. Route around blockers, cool hot nodes, activate control, then power 3 doors.";
     $("field-note-title").textContent = level.shortTitle;
     $("collect-help").textContent = levelIndex === 2 ? "SECURE TOKENS / EMBERS" : "COLLECT / TRANSFER";
-    $("click-help").textContent = levelIndex === 2 ? "DRAG / CLICK MIRRORS" : "ROTATE PRISM";
-    $("space-help").textContent = levelIndex === 2 ? "TOGGLE / LIGHT CORE" : "OPEN DOOR";
+    $("click-help").textContent = levelIndex >= 2 ? "DRAG / CLICK MIRRORS" : "ROTATE PRISM";
+    $("space-help").textContent = levelIndex === 2 ? "TOGGLE / LIGHT CORE" : levelIndex === 3 ? "CONTROL / OPEN DOOR" : "OPEN DOOR";
     document.querySelectorAll(".level-button").forEach(button => button.classList.toggle("active", Number(button.dataset.level) === levelIndex));
     $("fog-indicator").classList.toggle("visible", Boolean(level.fog));
     $("token-indicator").classList.toggle("visible", Boolean(level.energyTokens));
     $("wind-indicator").classList.toggle("visible", Boolean(level.wind));
     $("barrier-indicator").classList.toggle("visible", Boolean(level.barriers));
+    $("circuit-panel").classList.toggle("visible", Boolean(level.circuits));
+    $("overload-indicator").classList.toggle("visible", Boolean(level.circuits));
     buildObjectiveHud();
     updateHud();
   }
@@ -251,6 +387,14 @@
     getDoors().forEach((door, i) => {
       doorPanel.insertAdjacentHTML("beforeend", `<div class="door-readout"><span class="door-icon">▥</span><span><b>${door.label || "AUXILIARY DOOR"}</b><small id="door-${i}-status">LOCKED</small></span><span id="door-${i}-lamp" class="door-lamp"></span></div>`);
     });
+    const circuitPanel = $("circuit-panel");
+    circuitPanel.innerHTML = "";
+    if (level.circuits) {
+      level.circuits.forEach((circuit, i) => {
+        circuitPanel.insertAdjacentHTML("beforeend", `<div class="circuit-meter"><div class="circuit-meter-heading"><span>${circuit.label}</span><strong id="circuit-${i}-value">0 / ${circuit.requiredEnergy}</strong></div><div class="circuit-track"><i id="circuit-${i}-fill"></i></div></div>`);
+      });
+      circuitPanel.insertAdjacentHTML("beforeend", `<div id="sequence-line" class="sequence-line">NEXT TRANSFER: A → B</div>`);
+    }
   }
 
   function getDoors() {
@@ -273,14 +417,18 @@
     state.game = kind;
     state.screenShake = 0;
     const won = kind === "won";
-    const winText = levelIndex === 2
-      ? "The four thermopiles are linked, the lantern core is charged, and your secured capacitors carry the beacon through the storm."
-      : levelIndex === 1
-        ? "Both auxiliary doors are powered in sequence. The shifting fog parts and the beacon reaches the open coast."
-        : "Both thermopile nodes are balanced. The auxiliary passage is open — the coast is safe tonight.";
-    const loseText = levelIndex === 2
-      ? "The thermal reserve or the remaining recoverable capacitors fell below the core's minimum. Restart and use the barriers to shelter tokens during gusts."
-      : "The reserve reached zero before the doors could be powered. Restart and time your harvest between the fog bands.";
+    const winText = levelIndex === 3
+      ? "Both independent circuits are synchronized, the correct transfer sequence is complete, and all three auxiliary doors are powered."
+      : levelIndex === 2
+        ? "The four thermopiles are linked, the lantern core is charged, and your secured capacitors carry the beacon through the storm."
+        : levelIndex === 1
+          ? "Both auxiliary doors are powered in sequence. The shifting fog parts and the beacon reaches the open coast."
+          : "Both thermopile nodes are balanced. The auxiliary passage is open — the coast is safe tonight.";
+    const loseText = levelIndex === 3
+      ? "The reserve is exhausted or a node suffered critical thermal overload. Use the cooling intervals, keep the transfer order, and avoid blocked rays."
+      : levelIndex === 2
+        ? "The thermal reserve or the remaining recoverable capacitors fell below the core's minimum. Restart and use the barriers to shelter tokens during gusts."
+        : "The reserve reached zero before the doors could be powered. Restart and time your harvest between the fog bands.";
     $("game-message").innerHTML = `<div class="message-card"><div class="stamp">${won ? "BEACON ONLINE" : "THERMAL FAILURE"}</div><h2>${won ? "LANTERN IGNITED" : "CORE EXTINGUISHED"}</h2><p>${won ? winText : loseText}</p><button type="button" id="play-again">${won ? "PLAY AGAIN" : "RESTART LEVEL"}</button></div>`;
     $("game-message").classList.add("visible");
     $("play-again").addEventListener("click", reset, { once: true });
@@ -298,6 +446,12 @@
       return state.embers >= door.emberCount &&
         state.tokensSecured >= door.tokensRequired &&
         door.nodes.every(nodeIndex => level.nodes[nodeIndex].charge >= door.charge);
+    }
+    if (levelIndex === 3) {
+      if (!state.controlActivated || state.embers < door.emberCount) return false;
+      return door.circuit === "sync"
+        ? circuitManager.areCircuitsSynchronized()
+        : circuitManager.isCircuitPowered(door.circuit);
     }
     return state.embers >= door.emberCount &&
       door.nodes.every(nodeIndex => level.nodes[nodeIndex].charge >= door.charge);
@@ -327,17 +481,49 @@
     $("barrier-indicator").classList.toggle("active", activeBarriers > 0);
     level.nodes.forEach((node, i) => {
       const status = $(`node-${i}-status`);
-      status.textContent = `${nodeIsActive(node) ? "ACTIVE" : "INACTIVE"} · ${String(Math.round(node.charge)).padStart(2, "0")}`;
+      const unlocked = !circuitManager || circuitManager.isNodeUnlocked(i);
+      status.textContent = !unlocked
+        ? `LOCKED · ${String.fromCharCode(65 + node.dependencies[0].node)} ≥${node.dependencies[0].charge}`
+        : `${nodeIsActive(node) ? "ACTIVE" : "INACTIVE"} · ${String(Math.round(node.charge)).padStart(2, "0")}`;
       $(`node-${i}-fill`).style.width = `${clamp(node.charge, 0, 100)}%`;
-      status.style.color = nodeIsActive(node) ? "#ffac69" : "";
+      status.style.color = state.nodeOverload[i] >= 60 ? "#ff7659" : !unlocked ? "#7edce3" : nodeIsActive(node) ? "#ffac69" : "";
     });
+    if (circuitManager) {
+      level.circuits.forEach((circuit, i) => {
+        const energy = circuitManager.circuitEnergy(i);
+        $(`circuit-${i}-value`).textContent = `${Math.round(energy)} / ${circuit.requiredEnergy}`;
+        $(`circuit-${i}-fill`).style.width = `${clamp(energy / circuit.requiredEnergy * 100, 0, 100)}%`;
+      });
+      const step = level.transferSequence[state.transferSequenceIndex];
+      let sequenceText;
+      if (state.sequenceErrorTimer > 0) sequenceText = state.sequenceErrorMessage;
+      else if (step) {
+        const from = String.fromCharCode(65 + step.from), to = String.fromCharCode(65 + step.to);
+        sequenceText = level.nodes[step.from].charge < step.sourceMinimum
+          ? `HARVEST ${from} TO ${step.sourceMinimum} · THEN E AT ${to}`
+          : `NEXT TRANSFER · ${from} → ${to} · E AT ${to}`;
+      } else if (!state.controlActivated) {
+        sequenceText = circuitManager.areCircuitsSynchronized() && state.embers >= level.requiredEmbers
+          ? "SPACE AT CENTRAL CONTROL"
+          : "COMPLETE BOTH CIRCUITS + SYNC";
+      } else sequenceText = `DOORS POWERED ${state.doorProgress} / ${getDoors().length}`;
+      $("sequence-line").textContent = sequenceText;
+      const load = Math.max(0, ...state.nodeOverload);
+      $("overload-status").textContent = !state.beamAligned ? `PRISM MISALIGNED · ${Math.round(load)}%`
+        : state.beamBlocked ? `LIGHT PATH BLOCKED · ${Math.round(load)}%`
+          : load >= 60 ? `OVERLOAD WARNING · ${Math.round(load)}%` : `STABLE · ${Math.round(load)}%`;
+      $("overload-indicator").classList.toggle("warning", !state.beamAligned || state.beamBlocked || load >= 60);
+    }
     getDoors().forEach((door, i) => {
       const activated = i < state.doorProgress;
       const ready = doorReady(i);
       const status = $(`door-${i}-status`);
       status.textContent = activated ? "POWERED · OPEN" : ready ? "READY · SPACE" :
         i > state.doorProgress ? "WAIT · PREVIOUS DOOR" :
+        levelIndex === 3 && !state.controlActivated ? "CENTRAL CONTROL LOCKED" :
         state.embers < door.emberCount ? `NEED ${door.emberCount} EMBERS` :
+          levelIndex === 3 && door.circuit === "sync" && !circuitManager.areCircuitsSynchronized() ? "SYNC BOTH CIRCUITS" :
+            levelIndex === 3 ? `CHARGE CIRCUIT ${door.circuit + 1}` :
           levelIndex === 2 && state.tokensSecured < door.tokensRequired ? `SECURE ${door.tokensRequired} TOKENS` :
             `CHARGE ${door.nodes.map(n => String.fromCharCode(65 + n)).join(" + ")}`;
       $(`door-${i}-lamp`).style.background = activated || ready ? "#69e5ce" : "";
@@ -368,6 +554,20 @@
     const nearNode = level.nodes.findIndex(node => distance(playerCenter(), node) < 65);
     if (nearNode < 0) return;
     const destination = level.nodes[nearNode];
+    if (levelIndex === 3) {
+      const result = circuitManager.transferAt(nearNode);
+      if (!result.ok) {
+        state.sequenceErrorTimer = 100;
+        state.sequenceErrorMessage = result.reason === "sequence" ? "INCORRECT NODE · FOLLOW TRANSFER ORDER" : "SOURCE CHARGE TOO LOW · HARVEST FIRST";
+        state.interactFlash = 20;
+        updateHud();
+        return;
+      }
+      state.transferFlash = 16;
+      emit(destination.x, destination.y - 20, level.circuits[destination.circuit].color, 12, 2);
+      updateHud();
+      return;
+    }
     const other = level.nodes
       .filter((node, index) => index !== nearNode && node.charge >= 10)
       .sort((a, b) => b.charge - a.charge)[0];
@@ -397,7 +597,29 @@
       updateHud();
       return;
     }
-    const door = getDoors().find(item => distance(playerCenter(), { x: item.x + item.w / 2, y: item.y + item.h / 2 }) < 105);
+    if (level.centralControl) {
+      const control = {
+        x: level.centralControl.x + level.centralControl.w / 2,
+        y: level.centralControl.y + level.centralControl.h / 2
+      };
+      if (distance(playerCenter(), control) < 100) {
+        const sequenceComplete = state.transferSequenceIndex === level.transferSequence.length;
+        if (sequenceComplete && state.embers >= level.requiredEmbers && circuitManager.areCircuitsSynchronized()) {
+          state.controlActivated = true;
+          state.interactFlash = 24;
+          emit(control.x, control.y, "#80f4e3", 24, 3);
+        } else {
+          state.interactFlash = 28;
+        }
+        updateHud();
+        return;
+      }
+    }
+    const nearbyDoors = getDoors()
+      .map(item => ({ item, distance: distance(playerCenter(), { x: item.x + item.w / 2, y: item.y + item.h / 2 }) }))
+      .filter(candidate => candidate.distance < 105)
+      .sort((a, b) => a.distance - b.distance);
+    const door = nearbyDoors.length ? nearbyDoors[0].item : null;
     if (!door) return;
     const index = getDoors().indexOf(door);
     if (doorReady(index)) {
@@ -458,16 +680,41 @@
     }
 
     const selected = level.nodes[state.target];
-    // Fog attenuates only the selected beam path; timing the clear gaps restores full output.
     state.fogInterference = level.fog ? getFogInterference(selected) : 0;
-    const efficiency = 1 - state.fogInterference * .82;
-    const harvestRate = level.wind ? .04 : level.fog ? .055 * efficiency : .023;
-    selected.charge = clamp(selected.charge + harvestRate * frame, 0, 100);
+    state.beamAligned = isPrismAligned(selected);
+    state.beamBlocked = level.lightObstacles && state.beamAligned ? beamHitsObstacle(getBeamPath(selected)) : false;
+    const unlocked = !circuitManager || circuitManager.isNodeUnlocked(state.target);
+    const clearPath = !state.beamBlocked && state.beamAligned && unlocked;
+    const thermalMode = level.thermalZones ? activeThermalMode(state.target) : "neutral";
+    const efficiency = 1 - state.fogInterference * (level.circuits ? .72 : .82);
+    const harvestRate = levelIndex === 3
+      ? thermalMode === "heat" ? .105 * efficiency : thermalMode === "cool" ? .028 * efficiency : .055 * efficiency
+      : level.wind ? .04 : level.fog ? .055 * efficiency : .023;
+    if (clearPath) selected.charge = clamp(selected.charge + harvestRate * frame, 0, 100);
+    if (level.circuits) {
+      state.nodeOverload.forEach((load, index) => {
+        const mode = activeThermalMode(index);
+        if (mode === "cool") state.nodeOverload[index] = Math.max(0, load - .85 * frame);
+        else if (index === state.target && clearPath && mode === "heat") state.nodeOverload[index] = Math.min(100, load + .18 * frame);
+        else state.nodeOverload[index] = Math.max(0, load - .035 * frame);
+        if (state.nodeOverload[index] >= 60 && Math.random() < .12 * frame) {
+          emit(level.nodes[index].x, level.nodes[index].y - 30, "#ff7352", 2, 3);
+        } else if (mode === "cool" && load > 0 && Math.random() < .08 * frame) {
+          emit(level.nodes[index].x, level.nodes[index].y - 30, "#70e8ee", 1, 2);
+        }
+      });
+      const criticalNode = state.nodeOverload.findIndex(load => load >= 100);
+      if (criticalNode >= 0) {
+        const node = level.nodes[criticalNode];
+        emit(node.x, node.y - 30, "#ff674b", 34, 6);
+        setEndState("lost");
+      }
+    }
     state.reserve = level.wind
       ? clamp(state.reserve - (.0055 + state.windIntensity * .004) * frame, 0, 100)
       : level.fog
-      ? clamp(state.reserve - (.009 - (state.fogInterference < .1 ? .001 : 0)) * frame, 0, 100)
-      : clamp(state.reserve - .006 * frame, 0, 100);
+        ? clamp(state.reserve - (.009 - (state.fogInterference < .1 ? .001 : 0)) * frame, 0, 100)
+        : clamp(state.reserve - (level.circuits ? .012 : .006) * frame, 0, 100);
     if (selected.charge > 0 && Math.random() < .18) emit(selected.x, selected.y - 27, "#ff9d55", 1, 1.1);
     for (const ember of level.embers) {
       if (!ember.collected && Math.random() < .3) emit(ember.x, ember.y, "#6fe8ed", 1, .6);
@@ -476,6 +723,7 @@
     if (level.wind && state.reserve <= 0) setEndState("lost");
     if (state.transferFlash > 0) state.transferFlash -= frame;
     if (state.interactFlash > 0) state.interactFlash -= frame;
+    if (state.sequenceErrorTimer > 0) state.sequenceErrorTimer -= frame;
     updateParticles(frame);
     updateHud();
   }
@@ -526,6 +774,57 @@
     return interference;
   }
 
+  function activeSource() {
+    if (!level.sources) return level.source;
+    return level.sources[level.nodes[state.target].circuit];
+  }
+
+  function isPrismAligned(node) {
+    if (!level.circuits) return true;
+    const prism = activePrism();
+    const desired = Math.atan2(node.y - 30 - prism.y, node.x - prism.x);
+    const difference = Math.atan2(Math.sin(prism.angle - desired), Math.cos(prism.angle - desired));
+    return Math.abs(difference) < .22;
+  }
+
+  function beamHitsObstacle(path) {
+    return (level.lightObstacles || []).some(obstacle => {
+      for (let i = 1; i < path.length; i++) {
+        if (segmentIntersectsRect(path[i - 1], path[i], obstacle)) return true;
+      }
+      return false;
+    });
+  }
+
+  function segmentIntersectsRect(a, b, rect) {
+    const dx = b.x - a.x, dy = b.y - a.y;
+    let min = 0, max = 1;
+    const clips = [
+      [-dx, a.x - rect.x], [dx, rect.x + rect.w - a.x],
+      [-dy, a.y - rect.y], [dy, rect.y + rect.h - a.y]
+    ];
+    for (const [direction, distanceFromEdge] of clips) {
+      if (direction === 0) {
+        if (distanceFromEdge < 0) return false;
+        continue;
+      }
+      const progress = distanceFromEdge / direction;
+      if (direction < 0) min = Math.max(min, progress);
+      else max = Math.min(max, progress);
+      if (min > max) return false;
+    }
+    return true;
+  }
+
+  function activeThermalMode(nodeIndex) {
+    for (const zone of level.thermalZones || []) {
+      if (!zone.nodes.includes(nodeIndex)) continue;
+      const time = (state.elapsed + zone.phase) % zone.period;
+      if (time < zone.duration) return zone.type;
+    }
+    return "neutral";
+  }
+
   function draw() {
     ctx.clearRect(0, 0, W, H);
     ctx.save();
@@ -538,11 +837,14 @@
     drawBeam();
     drawFog();
     drawPlatforms();
+    drawThermalZones();
+    drawLightObstacles();
     drawEmbers();
     drawEnergyTokens();
     drawBarriers();
     drawNodeLinks();
     drawThermopiles();
+    drawCentralControl();
     drawDoor();
     drawPlayer();
     drawParticles();
@@ -605,9 +907,10 @@
     ctx.fillStyle = "#203943"; ctx.fillRect(95, 250, 140, 123);
     ctx.fillStyle = "#344951"; ctx.fillRect(105, 261, 120, 100);
     ctx.fillStyle = "#10242b"; ctx.fillRect(112, 268, 107, 86);
-    const lampGlow = ctx.createRadialGradient(level.source.x, level.source.y, 3, level.source.x, level.source.y, 150);
+    const source = activeSource();
+    const lampGlow = ctx.createRadialGradient(source.x, source.y, 3, source.x, source.y, 150);
     lampGlow.addColorStop(0, "rgba(255,190,103,.35)"); lampGlow.addColorStop(1, "rgba(255,153,79,0)");
-    ctx.fillStyle = lampGlow; ctx.fillRect(30, 200, 400, 280);
+    ctx.fillStyle = lampGlow; ctx.fillRect(source.x - 160, source.y - 140, 320, 280);
     // Machinery control cabinet.
     ctx.fillStyle = "#253941"; ctx.fillRect(42, 433, 190, 157);
     ctx.fillStyle = "#30474e"; ctx.fillRect(51, 442, 172, 139);
@@ -626,6 +929,15 @@
     ctx.fillStyle = "#fff1bd"; ctx.fillRect(162, 332, 6, 22);
     ctx.fillStyle = "rgba(255,222,145,.7)"; ctx.fillRect(181, 341, 7, 8);
     ctx.fillStyle = "#68787a"; ctx.fillRect(139, 370, 50, 5);
+    if (level.sources) {
+      const second = level.sources[1];
+      ctx.fillStyle = "#344951"; ctx.fillRect(second.x - 39, 263, 78, 111);
+      ctx.fillStyle = "#10242b"; ctx.fillRect(second.x - 30, 272, 60, 85);
+      ctx.fillStyle = "rgba(124,230,238,.18)"; ctx.fillRect(second.x - 22, 281, 44, 64);
+      ctx.fillStyle = "#7ce6ee"; ctx.fillRect(second.x - 5, 308, 10, 34);
+      ctx.fillStyle = "#e0ffff"; ctx.fillRect(second.x - 2, 313, 4, 23);
+      ctx.fillStyle = "#68787a"; ctx.fillRect(second.x - 25, 370, 50, 5);
+    }
     // Fine seams in the floor.
     ctx.fillStyle = "#183039"; ctx.fillRect(0, 590, W, 90);
     ctx.fillStyle = "#2c4145"; ctx.fillRect(0, 590, W, 6);
@@ -645,29 +957,24 @@
 
   function drawBeam() {
     const target = level.nodes[state.target];
-    const prism = activePrism();
     const pulse = .63 + Math.sin(state.elapsed * 4) * .06;
     const path = getBeamPath(target);
     ctx.save();
-    ctx.shadowColor = "#ffae64"; ctx.shadowBlur = 18;
+    ctx.shadowColor = state.beamBlocked ? "#ff655d" : "#ffae64"; ctx.shadowBlur = 18;
     ctx.globalAlpha = pulse;
-    ctx.strokeStyle = state.fogInterference > .35 ? "#d9c99c" : "#ffd08b"; ctx.lineWidth = state.fogInterference > .35 ? 2 : 3;
+    ctx.strokeStyle = state.beamBlocked ? "#ff655d" : !state.beamAligned ? "#8da3aa" : state.fogInterference > .35 ? "#d9c99c" : "#ffd08b";
+    ctx.lineWidth = state.fogInterference > .35 ? 2 : 3;
     ctx.globalAlpha *= 1 - state.fogInterference * .62;
     traceBeam(path); ctx.stroke();
     ctx.globalAlpha = .23 * (1 - state.fogInterference * .75); ctx.strokeStyle = "#ff944e"; ctx.lineWidth = 13;
     traceBeam(path); ctx.stroke();
     ctx.restore();
-    // Traveling flecks along the redirected beam.
+    // Traveling flecks reveal the chosen reflection path.
     for (let i = 0; i < 5; i++) {
       const t = (state.elapsed * .42 + i / 5) % 1;
-      const split = .58;
-      let x, y;
-      if (t < split) {
-        const q = t / split; x = 186 + (prism.x - 186) * q; y = level.source.y + (prism.y - level.source.y) * q;
-      } else {
-        const q = (t - split) / (1 - split); x = prism.x + (target.x - prism.x) * q; y = prism.y + (target.y - 30 - prism.y) * q;
-      }
-      ctx.fillStyle = "#fff3c2"; ctx.fillRect(x - 2, y - 2, 4, 4);
+      const point = pointOnPath(path, t);
+      ctx.fillStyle = state.beamBlocked ? "#ff8973" : "#fff3c2";
+      ctx.fillRect(point.x - 2, point.y - 2, 4, 4);
     }
     drawPrism();
   }
@@ -675,7 +982,14 @@
   function getBeamPath(target) {
     const prism = activePrism();
     const end = { x: target.x, y: target.y - 30 };
-    const points = [{ x: 186, y: level.source.y }, prism];
+    const source = activeSource();
+    if (level.circuits && !isPrismAligned(target)) {
+      return [source, prism, {
+        x: prism.x + Math.cos(prism.angle) * 260,
+        y: prism.y + Math.sin(prism.angle) * 260
+      }];
+    }
+    const points = [source, prism];
     const bands = (level.fog || []).filter(band => band.y > prism.y && band.y < end.y)
       .sort((a, b) => a.y - b.y);
     for (const band of bands) {
@@ -688,6 +1002,28 @@
     }
     points.push(end);
     return points;
+  }
+
+  function pointOnPath(points, progress) {
+    const lengths = [];
+    let total = 0;
+    for (let i = 1; i < points.length; i++) {
+      const length = Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y);
+      lengths.push(length);
+      total += length;
+    }
+    let remaining = progress * total;
+    for (let i = 0; i < lengths.length; i++) {
+      if (remaining <= lengths[i]) {
+        const ratio = lengths[i] ? remaining / lengths[i] : 0;
+        return {
+          x: points[i].x + (points[i + 1].x - points[i].x) * ratio,
+          y: points[i].y + (points[i + 1].y - points[i].y) * ratio
+        };
+      }
+      remaining -= lengths[i];
+    }
+    return points[points.length - 1];
   }
 
   function activePrism() {
@@ -755,6 +1091,23 @@
 
   function drawNodeLinks() {
     if (level.nodes.length < 2) return;
+    if (level.circuits) {
+      for (const circuit of level.circuits) {
+        for (let i = 1; i < circuit.nodes.length; i++) {
+          const a = level.nodes[circuit.nodes[i - 1]], b = level.nodes[circuit.nodes[i]];
+          const energized = Math.min(a.charge, b.charge) / 100;
+          ctx.strokeStyle = "rgba(120,151,145,.35)"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y - 7); ctx.lineTo(b.x, b.y - 7); ctx.stroke();
+          if (energized > 0) {
+            ctx.strokeStyle = circuit.color; ctx.globalAlpha = .25 + energized * .7;
+            ctx.lineWidth = 2; ctx.shadowColor = circuit.color; ctx.shadowBlur = 8;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y - 7); ctx.lineTo(b.x, b.y - 7); ctx.stroke();
+            ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+          }
+        }
+      }
+      return;
+    }
     for (let i = 0; i < level.nodes.length - 1; i++) {
       const a = level.nodes[i], b = level.nodes[i + 1];
       const energized = Math.min(a.charge, b.charge) / 100;
@@ -785,18 +1138,20 @@
 
   function drawThermopiles() {
     level.nodes.forEach((node, i) => {
-      const active = nodeIsActive(node);
+      const unlocked = !circuitManager || circuitManager.isNodeUnlocked(i);
+      const active = nodeIsActive(node) && unlocked;
+      const nodeColor = level.circuits ? level.circuits[node.circuit].color : "#ff9b55";
       const charge = node.charge / 100;
       const glow = ctx.createRadialGradient(node.x, node.y - 35, 2, node.x, node.y - 35, 56);
-      glow.addColorStop(0, `rgba(255,151,73,${.06 + charge * .32})`);
-      glow.addColorStop(1, "rgba(255,130,57,0)");
+      glow.addColorStop(0, `rgba(${level.circuits && node.circuit === 1 ? "104,223,233" : "255,151,73"},${.06 + charge * .32})`);
+      glow.addColorStop(1, level.circuits && node.circuit === 1 ? "rgba(104,223,233,0)" : "rgba(255,130,57,0)");
       ctx.fillStyle = glow; ctx.fillRect(node.x - 60, node.y - 90, 120, 100);
       ctx.fillStyle = "#293d42"; ctx.fillRect(node.x - 31, node.y - 47, 62, 47);
       ctx.fillStyle = "#43575a"; ctx.fillRect(node.x - 25, node.y - 43, 50, 35);
       ctx.fillStyle = "#16282c"; ctx.fillRect(node.x - 19, node.y - 37, 38, 27);
-      ctx.fillStyle = `rgba(255,145,67,${.2 + charge * .8})`; ctx.fillRect(node.x - 14, node.y - 32, 28, 17);
-      ctx.fillStyle = active ? "#ffd292" : "#53676a";
-      ctx.shadowColor = active ? "#ff9b55" : "transparent"; ctx.shadowBlur = active ? 12 : 0;
+      ctx.fillStyle = `rgba(${level.circuits && node.circuit === 1 ? "104,223,233" : "255,145,67"},${.2 + charge * .8})`; ctx.fillRect(node.x - 14, node.y - 32, 28, 17);
+      ctx.fillStyle = active ? (level.circuits ? nodeColor : "#ffd292") : "#53676a";
+      ctx.shadowColor = active ? nodeColor : "transparent"; ctx.shadowBlur = active ? 12 : 0;
       ctx.fillRect(node.x - 8, node.y - 29, 16, 11); ctx.shadowBlur = 0;
       ctx.fillStyle = "#a7bbb6"; ctx.font = "9px monospace"; ctx.textAlign = "center";
       ctx.fillText(`NODE ${String.fromCharCode(65 + i)}`, node.x, node.y - 53);
@@ -812,6 +1167,59 @@
       ctx.fillStyle = "#36494a"; ctx.fillRect(mirror.x - 3, mirror.y + 24, 6, Math.max(0, standHeight - 24));
       ctx.fillStyle = "#657777"; ctx.fillRect(mirror.x - 12, 565, 24, 6);
     });
+  }
+
+  function drawThermalZones() {
+    for (const zone of level.thermalZones || []) {
+      const active = ((state.elapsed + zone.phase) % zone.period) < zone.duration;
+      ctx.save();
+      ctx.globalAlpha = active ? .15 : .055;
+      ctx.fillStyle = zone.type === "heat" ? "#ff824f" : "#53dce6";
+      ctx.fillRect(zone.x, zone.y, zone.w, zone.h);
+      ctx.globalAlpha = active ? .72 : .28;
+      ctx.strokeStyle = zone.type === "heat" ? "#ff965e" : "#6ae4ed";
+      ctx.setLineDash([5, 5]);
+      ctx.strokeRect(zone.x + .5, zone.y + .5, zone.w - 1, zone.h - 1);
+      ctx.setLineDash([]);
+      ctx.fillStyle = zone.type === "heat" ? "#ffb27b" : "#8aedf0";
+      ctx.font = "8px monospace";
+      ctx.fillText(`${zone.type === "heat" ? "HEAT" : "COOL"} ${active ? "ACTIVE" : "CYCLE"}`, zone.x + 5, zone.y + 13);
+      ctx.restore();
+    }
+  }
+
+  function drawLightObstacles() {
+    for (const obstacle of level.lightObstacles || []) {
+      ctx.fillStyle = "#263b42"; ctx.fillRect(obstacle.x, obstacle.y, obstacle.w, obstacle.h);
+      ctx.fillStyle = "#496168"; ctx.fillRect(obstacle.x + 4, obstacle.y, obstacle.w - 8, obstacle.h);
+      ctx.fillStyle = "#172b32"; ctx.fillRect(obstacle.x + 9, obstacle.y + 8, obstacle.w - 18, obstacle.h - 16);
+      ctx.fillStyle = "rgba(122,156,161,.45)";
+      for (let y = obstacle.y + 12; y < obstacle.y + obstacle.h; y += 18) ctx.fillRect(obstacle.x + 13, y, obstacle.w - 26, 2);
+      ctx.strokeStyle = state.beamBlocked ? "rgba(255,103,87,.9)" : "rgba(126,154,158,.45)";
+      ctx.strokeRect(obstacle.x + .5, obstacle.y + .5, obstacle.w - 1, obstacle.h - 1);
+    }
+  }
+
+  function drawCentralControl() {
+    if (!level.centralControl) return;
+    const control = level.centralControl;
+    const active = state.controlActivated;
+    const cx = control.x + control.w / 2, cy = control.y + control.h / 2;
+    ctx.save();
+    ctx.shadowColor = active ? "#69ead8" : "#ff9d59";
+    ctx.shadowBlur = active ? 22 : 10;
+    ctx.fillStyle = "#30454a"; ctx.fillRect(control.x - 8, control.y - 6, control.w + 16, control.h + 12);
+    ctx.fillStyle = "#172b32"; ctx.fillRect(control.x, control.y, control.w, control.h);
+    ctx.strokeStyle = active ? "#72e8d8" : "#c58d5b"; ctx.lineWidth = 2;
+    ctx.strokeRect(control.x + 5, control.y + 5, control.w - 10, control.h - 10);
+    ctx.fillStyle = active ? "#79f2df" : "#f2ae60";
+    ctx.fillRect(cx - 4, cy - 25, 8, 50);
+    ctx.fillRect(cx - 17, cy - 4, 34, 8);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#b5c5c2"; ctx.font = "7px monospace"; ctx.textAlign = "center";
+    ctx.fillText(active ? "CONTROL ONLINE" : "CENTRAL CONTROL", cx, control.y - 12);
+    ctx.textAlign = "left";
+    ctx.restore();
   }
 
   function drawDoor() {
@@ -993,6 +1401,14 @@
       emit(switchBarrier.x, switchBarrier.y + 110, switchBarrier.active ? "#77eaf0" : "#829ba1", 14, 2);
       updateHud();
       return;
+    }
+    if (level.centralControl) {
+      const { x, y, w, h } = level.centralControl;
+      if (mx >= x - 12 && mx <= x + w + 12 && my >= y - 12 && my <= y + h + 12 &&
+        distance(playerCenter(), { x: x + w / 2, y: y + h / 2 }) < 100) {
+        interact();
+        return;
+      }
     }
     if (level.prisms) {
       const mirror = level.prisms.find(item => distance({ x: mx, y: my }, item) < 65);
