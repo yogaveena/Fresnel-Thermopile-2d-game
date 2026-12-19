@@ -161,3 +161,15 @@ The game development process includes:
 - Identifying and fixing functional errors.
 
 Regular testing helps maintain a consistent gameplay experience.
+
+Game Design
+
+The game follows a progressive level-based design.
+
+- Each level introduces a new environment.
+- Puzzle complexity increases gradually.
+- Interactive elements encourage exploration.
+- Visual consistency is maintained throughout the game.
+- Level progression rewards successful completion.
+
+The design combines exploration, logical thinking, and interactive challenges.
