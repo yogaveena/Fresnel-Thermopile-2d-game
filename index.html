@@ -18,6 +18,7 @@
       <nav class="level-select" aria-label="Select level">
         <button class="level-button active" data-level="0" type="button">01 <span>FIRST BEACON</span></button>
         <button class="level-button" data-level="1" type="button">02 <span>SHIFTING FOG</span></button>
+        <button class="level-button" data-level="2" type="button">03 <span>WINDWARD LIGHTHOUSE</span></button>
       </nav>
     </header>
 
@@ -37,6 +38,17 @@
         <div id="fog-indicator" class="fog-indicator" aria-live="polite">
           <span class="fog-signal"></span><span><b>FOG PATH</b><small id="fog-status">CLEAR · FULL HARVEST</small></span>
         </div>
+        <div id="token-indicator" class="token-indicator">
+          <div class="token-heading"><span>ENERGY TOKENS</span><strong><span id="token-count">0</span><small> / 2 SECURED</small></strong></div>
+          <div class="token-caption"><span id="token-remaining">3 IN FIELD</span><span>PROTECT FROM WIND</span></div>
+        </div>
+        <div id="wind-indicator" class="wind-indicator" aria-live="polite">
+          <span id="wind-arrow" class="wind-arrow">→</span>
+          <span><b id="wind-label">COASTAL WIND</b><small id="wind-status">BREEZE · 0%</small></span>
+        </div>
+        <div id="barrier-indicator" class="barrier-indicator" aria-live="polite">
+          <span class="barrier-signal"></span><span><b>BARRIERS</b><small id="barrier-status">0 / 2 ACTIVE</small></span>
+        </div>
         <button id="restart" class="restart-button" type="button" aria-label="Restart level" title="Restart level (R)">↻</button>
       </div>
       <div class="bottom-hud">
@@ -50,9 +62,9 @@
       <div class="instruction-title"><span class="key-icon">i</span><span><b>FIELD NOTES</b><small id="field-note-title">YOUR FIRST BEACON</small></span></div>
       <div class="instruction-item"><kbd>A</kbd><kbd>D</kbd><kbd>←</kbd><kbd>→</kbd><span>MOVE</span></div>
       <div class="instruction-item"><kbd>W</kbd><span>JUMP</span></div>
-      <div class="instruction-item"><kbd>E</kbd><span>COLLECT / TRANSFER</span></div>
-      <div class="instruction-item"><kbd>CLICK</kbd><span>ROTATE PRISM</span></div>
-      <div class="instruction-item"><kbd>SPACE</kbd><span>OPEN DOOR</span></div>
+      <div class="instruction-item"><kbd>E</kbd><span id="collect-help">COLLECT / TRANSFER</span></div>
+      <div class="instruction-item"><kbd>CLICK</kbd><span id="click-help">ROTATE PRISM</span></div>
+      <div class="instruction-item"><kbd>SPACE</kbd><span id="space-help">OPEN DOOR</span></div>
       <p class="hint" id="level-hint">Aim at both nodes. E gathers embers or transfers charge. Power both nodes, collect 2, then use SPACE at the door.</p>
     </footer>
     <p class="mobile-note">Tip: use the on-screen arrows to move and jump.</p>

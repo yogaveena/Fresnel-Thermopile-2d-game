@@ -70,6 +70,23 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 680; im
 .fog-indicator b { color: #c6d6d8; }
 .fog-indicator small { margin-top: 3px; color: #7e9ba8; font-size: 7px; }
 @keyframes fog-pulse { to { opacity: .35; } }
+.token-indicator, .wind-indicator, .barrier-indicator { display: none; align-items: center; gap: 7px; min-height: 34px; padding: 5px 8px; border: 1px solid rgba(184,218,223,.14); border-radius: 3px; background: var(--panel); }
+.token-indicator.visible, .wind-indicator.visible, .barrier-indicator.visible { display: flex; }
+.token-indicator { width: 164px; display: none; flex-direction: column; align-items: stretch; justify-content: center; gap: 5px; }
+.token-indicator.visible { display: flex; }
+.token-heading, .token-caption { display: flex; align-items: center; justify-content: space-between; gap: 5px; font: 8px "DM Mono", Consolas, monospace; letter-spacing: .04em; }
+.token-heading { color: #9ab0b9; }
+.token-heading strong { color: #ffba68; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.token-heading small { color: #81949a; font-size: 7px; }
+.token-caption { color: #718b95; font-size: 6px; }
+.wind-indicator b, .wind-indicator small, .barrier-indicator b, .barrier-indicator small { display: block; font: 8px "DM Mono", Consolas, monospace; letter-spacing: .04em; white-space: nowrap; }
+.wind-indicator b, .barrier-indicator b { color: #c6d6d8; }
+.wind-indicator small, .barrier-indicator small { margin-top: 3px; color: #7e9ba8; font-size: 7px; }
+.wind-indicator.gust { border-color: rgba(255,168,101,.5); }
+.wind-indicator.gust .wind-arrow { color: #ffb264; text-shadow: 0 0 10px #ff8e4d; }
+.wind-arrow { display: grid; place-items: center; width: 19px; height: 20px; color: #8de5e7; font-size: 19px; transition: transform .3s ease; }
+.barrier-signal { width: 8px; height: 8px; flex: 0 0 auto; border-radius: 50%; background: #61747b; }
+.barrier-indicator.active .barrier-signal { background: #66e4ed; box-shadow: 0 0 8px #66e4ed; }
 
 .bottom-hud { position: relative; inset: auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 15px; pointer-events: none; background: rgba(5, 16, 25, .96); }
 .node-panel, .door-readout { padding: 9px 11px; border: 1px solid rgba(184,218,223,.14); border-radius: 3px; background: var(--panel); backdrop-filter: blur(4px); }
@@ -103,6 +120,13 @@ kbd { display: inline-grid; place-items: center; min-width: 19px; height: 19px; 
 .hint { margin: 0 0 0 auto; color: #718a93; font-size: 9px; }
 .mobile-note { display: none; color: #8098a0; font: 10px "DM Mono", monospace; }
 
+@media (max-width: 1100px) and (min-width: 761px) {
+  .masthead { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+  .masthead > div:first-child { grid-column: 1; grid-row: 1; }
+  .level-tag { grid-column: 2; grid-row: 1; text-align: right; }
+  .level-select { grid-column: 1 / -1; justify-self: end; }
+}
+
 @media (max-width: 760px) {
   body { padding: 14px 10px; align-items: start; }
   .masthead { align-items: start; flex-direction: column; gap: 10px; }
@@ -123,6 +147,14 @@ kbd { display: inline-grid; place-items: center; min-width: 19px; height: 19px; 
   .fog-indicator { min-height: 28px; padding: 4px; gap: 4px; }
   .fog-indicator b { font-size: 6px; }
   .fog-indicator small { font-size: 5px; }
+  .token-indicator { width: min(29vw, 130px); padding: 4px; gap: 3px; }
+  .token-heading { font-size: 6px; }
+  .token-heading strong { font-size: 9px; }
+  .token-heading small, .token-caption { font-size: 5px; }
+  .wind-indicator, .barrier-indicator { min-height: 28px; padding: 4px; gap: 4px; }
+  .wind-indicator b, .barrier-indicator b { font-size: 6px; }
+  .wind-indicator small, .barrier-indicator small { font-size: 5px; }
+  .wind-arrow { width: 12px; font-size: 14px; }
   .bottom-hud { gap: 5px; padding: 7px; }
   .node-panel, .door-readout { padding: 6px; }
   .node-panel { width: 47%; min-width: 0; gap: 5px; grid-auto-flow: row; grid-template-rows: none; grid-template-columns: 1fr; }

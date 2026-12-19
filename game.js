@@ -70,6 +70,60 @@
       { y: 468, width: 250, baseX: 640, amplitude: 270, speed: .29, phase: 1.8, color: "rgba(158,174,184,.2)" },
       { y: 337, width: 180, baseX: 730, amplitude: 235, speed: .22, phase: 3.2, color: "rgba(104,161,188,.12)" }
     ]
+  }, {
+    title: "THE WINDWARD LIGHTHOUSE",
+    shortTitle: "THE WINDWARD LIGHTHOUSE",
+    startReserve: 84,
+    requiredEmbers: 2,
+    player: { x: 70, y: 534 },
+    platforms: [
+      { x: 0, y: 590, w: 360, h: 90, type: "floor" },
+      { x: 475, y: 590, w: 330, h: 90, type: "floor" },
+      { x: 930, y: 590, w: 270, h: 90, type: "floor" },
+      { x: 190, y: 515, w: 130, h: 16 },
+      { x: 350, y: 465, w: 130, h: 16 },
+      { x: 510, y: 420, w: 130, h: 16 },
+      { x: 680, y: 475, w: 130, h: 16 },
+      { x: 835, y: 425, w: 120, h: 16 },
+      { x: 1000, y: 510, w: 110, h: 16 },
+      { x: 300, y: 565, w: 80, h: 25, type: "machine" },
+      { x: 480, y: 565, w: 80, h: 25, type: "machine" },
+      { x: 660, y: 565, w: 80, h: 25, type: "machine" },
+      { x: 840, y: 565, w: 80, h: 25, type: "machine" }
+    ],
+    embers: [
+      { x: 405, y: 436, collected: false, energy: 100 },
+      { x: 716, y: 446, collected: false, energy: 100 },
+      { x: 1032, y: 481, collected: false, energy: 100 }
+    ],
+    nodes: [
+      { x: 340, y: 545, charge: 0 },
+      { x: 520, y: 545, charge: 0 },
+      { x: 700, y: 545, charge: 0 },
+      { x: 880, y: 545, charge: 0 }
+    ],
+    prism: { x: 275, y: 325 },
+    prisms: [
+      { x: 275, y: 325, node: 0, startAngle: -.38 },
+      { x: 455, y: 290, node: 1, startAngle: .38 },
+      { x: 655, y: 325, node: 2, startAngle: -.38 },
+      { x: 860, y: 295, node: 3, startAngle: .38 }
+    ],
+    source: { x: 165, y: 345 },
+    objectives: [
+      { x: 1040, y: 493, w: 66, h: 97, label: "LANTERN CORE", nodes: [0, 1, 2, 3], charge: 32, emberCount: 2, tokensRequired: 2 }
+    ],
+    barriers: [
+      { x: 550, y: 300, h: 285, zone: 92, switch: { x: 565, y: 548 }, label: "LEEWARD FIELD", active: false },
+      { x: 850, y: 300, h: 285, zone: 88, switch: { x: 865, y: 548 }, label: "EAST FIELD", active: false }
+    ],
+    energyTokens: [
+      { x: 252, y: 506 },
+      { x: 555, y: 411 },
+      { x: 730, y: 466 },
+      { x: 876, y: 416 }
+    ],
+    wind: { base: .0025, gust: .048, period: 12, gustStart: 5.5, gustDuration: 3.5 }
   }];
 
   let levelIndex = 0;
@@ -85,10 +139,58 @@
   const player = { x: level.player.x, y: level.player.y, w: 24, h: 38, vx: 0, vy: 0, grounded: false, facing: 1 };
   const state = {
     reserve: level.startReserve, embers: 0, target: 0, elapsed: 0, game: "playing",
-    doorProgress: 0, fogInterference: 0, transferFlash: 0, interactFlash: 0, lastTime: 0
+    doorProgress: 0, fogInterference: 0, transferFlash: 0, interactFlash: 0, lastTime: 0,
+    tokensSecured: 0, windDirection: 1, windIntensity: 0, gustFactor: 0, gusting: false, screenShake: 0
   };
+  const energyTokens = [];
+  const barriers = [];
+  let draggingMirror = null;
   const $ = (id) => document.getElementById(id);
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+
+  class EnergyToken {
+    constructor({ x, y }) {
+      this.x = x; this.y = y; this.vx = 0; this.vy = 0;
+      this.radius = 9; this.grounded = false; this.secured = false; this.lost = false;
+      this.phase = Math.random() * Math.PI * 2;
+    }
+
+    update(frame, platforms, windForce, activeBarriers) {
+      if (this.secured || this.lost) return;
+      const sheltered = activeBarriers.some(barrier => barrier.protects(this.x, this.y));
+      this.vx = clamp(this.vx + (sheltered ? windForce * .04 : windForce) * frame, -3.2, 3.2);
+      this.vx *= this.grounded ? .94 : .997;
+      this.vy = Math.min(8, this.vy + .24 * frame);
+      const previousBottom = this.y + this.radius;
+      this.x += this.vx * frame;
+      this.y += this.vy * frame;
+      this.grounded = false;
+      for (const platform of platforms) {
+        const crossed = previousBottom <= platform.y && this.y + this.radius >= platform.y;
+        const horizontal = this.x + this.radius > platform.x && this.x - this.radius < platform.x + platform.w;
+        if (this.vy >= 0 && crossed && horizontal) {
+          this.y = platform.y - this.radius;
+          this.vy = 0;
+          this.grounded = true;
+        }
+      }
+      if (this.y > H - 18 || this.x < -this.radius || this.x > W + this.radius) this.lost = true;
+    }
+  }
+
+  class WindBarrier {
+    constructor(config) {
+      Object.assign(this, config);
+    }
+
+    protects(x, y) {
+      return this.active && Math.abs(x - this.x) <= this.zone && y >= this.y && y <= this.y + this.h;
+    }
+
+    toggle() {
+      this.active = !this.active;
+    }
+  }
 
   function reset() {
     loadLevel(levelIndex);
@@ -102,18 +204,37 @@
     state.reserve = level.startReserve; state.embers = 0; state.target = 0;
     state.elapsed = 0; state.game = "playing";
     state.doorProgress = 0; state.fogInterference = 0;
+    state.tokensSecured = 0; state.windDirection = 1; state.windIntensity = 0;
+    state.gustFactor = 0; state.gusting = false; state.screenShake = 0;
+    draggingMirror = null;
     level.nodes.forEach(node => { node.charge = 0; });
-    level.embers.forEach(ember => { ember.collected = false; });
+    (level.prisms || []).forEach(mirror => { mirror.angle = mirror.startAngle; });
+    level.embers.forEach(ember => {
+      ember.collected = false;
+      if (levelIndex === 2) { ember.energy = 100; ember.expired = false; }
+    });
+    energyTokens.length = 0;
+    (level.energyTokens || []).forEach(token => energyTokens.push(new EnergyToken(token)));
+    barriers.length = 0;
+    (level.barriers || []).forEach(barrier => barriers.push(new WindBarrier({ ...barrier })));
     particles.length = 0;
     $("game-message").classList.remove("visible");
     $("level-tag").textContent = `LEVEL 0${levelIndex + 1} · ${level.title}`;
     document.title = `Fresnel Thermopile — Level 0${levelIndex + 1}: ${level.title}`;
     $("level-hint").textContent = levelIndex === 0
       ? "Aim at both nodes. E gathers embers or transfers charge. Power both nodes, collect 2, then use SPACE at the door."
-      : "Watch the moving fog for CLEAR paths. Aim each node; E transfers charge. Collect 2 embers, then power AUX 1 before AUX 2.";
-    $("field-note-title").textContent = levelIndex === 0 ? "YOUR FIRST BEACON" : "THE SHIFTING FOG";
+      : levelIndex === 1
+        ? "Watch the moving fog for CLEAR paths. Aim each node; E transfers charge. Collect 2 embers, then power AUX 1 before AUX 2."
+        : "Catch 2 fading embers, secure 2 of 4 tokens with E, charge all four nodes. Space toggles barriers and powers the core.";
+    $("field-note-title").textContent = level.shortTitle;
+    $("collect-help").textContent = levelIndex === 2 ? "SECURE TOKENS / EMBERS" : "COLLECT / TRANSFER";
+    $("click-help").textContent = levelIndex === 2 ? "DRAG / CLICK MIRRORS" : "ROTATE PRISM";
+    $("space-help").textContent = levelIndex === 2 ? "TOGGLE / LIGHT CORE" : "OPEN DOOR";
     document.querySelectorAll(".level-button").forEach(button => button.classList.toggle("active", Number(button.dataset.level) === levelIndex));
     $("fog-indicator").classList.toggle("visible", Boolean(level.fog));
+    $("token-indicator").classList.toggle("visible", Boolean(level.energyTokens));
+    $("wind-indicator").classList.toggle("visible", Boolean(level.wind));
+    $("barrier-indicator").classList.toggle("visible", Boolean(level.barriers));
     buildObjectiveHud();
     updateHud();
   }
@@ -133,7 +254,7 @@
   }
 
   function getDoors() {
-    return level.doors || [{ ...level.door, label: "AUXILIARY DOOR", nodes: [0, 1], charge: 25, emberCount: 2 }];
+    return level.objectives || level.doors || [{ ...level.door, label: "AUXILIARY DOOR", nodes: [0, 1], charge: 25, emberCount: 2 }];
   }
 
   function emit(x, y, color, count = 1, spread = 1) {
@@ -150,11 +271,17 @@
   function setEndState(kind) {
     if (state.game !== "playing") return;
     state.game = kind;
+    state.screenShake = 0;
     const won = kind === "won";
-    const winText = levelIndex === 1
-      ? "Both auxiliary doors are powered in sequence. The shifting fog parts and the beacon reaches the open coast."
-      : "Both thermopile nodes are balanced. The auxiliary passage is open — the coast is safe tonight.";
-    $("game-message").innerHTML = `<div class="message-card"><div class="stamp">${won ? "BEACON ONLINE" : "THERMAL FAILURE"}</div><h2>${won ? "PASSAGE OPEN" : "CORE EXTINGUISHED"}</h2><p>${won ? winText : "The reserve reached zero before the doors could be powered. Restart and time your harvest between the fog bands."}</p><button type="button" id="play-again">${won ? "PLAY AGAIN" : "RESTART LEVEL"}</button></div>`;
+    const winText = levelIndex === 2
+      ? "The four thermopiles are linked, the lantern core is charged, and your secured capacitors carry the beacon through the storm."
+      : levelIndex === 1
+        ? "Both auxiliary doors are powered in sequence. The shifting fog parts and the beacon reaches the open coast."
+        : "Both thermopile nodes are balanced. The auxiliary passage is open — the coast is safe tonight.";
+    const loseText = levelIndex === 2
+      ? "The thermal reserve or the remaining recoverable capacitors fell below the core's minimum. Restart and use the barriers to shelter tokens during gusts."
+      : "The reserve reached zero before the doors could be powered. Restart and time your harvest between the fog bands.";
+    $("game-message").innerHTML = `<div class="message-card"><div class="stamp">${won ? "BEACON ONLINE" : "THERMAL FAILURE"}</div><h2>${won ? "LANTERN IGNITED" : "CORE EXTINGUISHED"}</h2><p>${won ? winText : loseText}</p><button type="button" id="play-again">${won ? "PLAY AGAIN" : "RESTART LEVEL"}</button></div>`;
     $("game-message").classList.add("visible");
     $("play-again").addEventListener("click", reset, { once: true });
   }
@@ -166,6 +293,11 @@
     if (levelIndex === 0) {
       return level.nodes.every(node => node.charge >= 25) &&
         level.nodes[0].charge + level.nodes[1].charge >= 60 && state.embers >= 2;
+    }
+    if (levelIndex === 2) {
+      return state.embers >= door.emberCount &&
+        state.tokensSecured >= door.tokensRequired &&
+        door.nodes.every(nodeIndex => level.nodes[nodeIndex].charge >= door.charge);
     }
     return state.embers >= door.emberCount &&
       door.nodes.every(nodeIndex => level.nodes[nodeIndex].charge >= door.charge);
@@ -179,9 +311,20 @@
     $("ember-count").textContent = state.embers;
     $("ember-pips").querySelectorAll("i").forEach((pip, i) => pip.classList.toggle("filled", i < state.embers));
     $("ember-card").querySelector(".meter-heading small").textContent = ` / ${level.embers.length}`;
+    $("ember-card").querySelector(".meter-caption span:last-child").textContent = levelIndex === 2 ? "ENERGY DECAYING" : "CYAN / STABLE";
     $("fog-indicator").classList.toggle("warning", state.fogInterference > .35);
     $("fog-status").textContent = state.fogInterference > .65 ? "DENSE · HARVEST LIMITED"
       : state.fogInterference > .35 ? "REFRACTING · WEAK HARVEST" : "CLEAR · FULL HARVEST";
+    $("token-count").textContent = state.tokensSecured;
+    $("token-remaining").textContent = `${energyTokens.filter(token => !token.lost && !token.secured).length} IN FIELD`;
+    const windArrow = $("wind-arrow");
+    windArrow.textContent = state.windDirection < 0 ? "←" : "→";
+    $("wind-label").textContent = state.gusting ? "COASTAL GUST" : "COASTAL WIND";
+    $("wind-status").textContent = `${state.gusting ? "GUST" : "BREEZE"} · ${Math.round(state.windIntensity * 100)}%`;
+    $("wind-indicator").classList.toggle("gust", state.gusting);
+    const activeBarriers = barriers.filter(barrier => barrier.active).length;
+    $("barrier-status").textContent = `${activeBarriers} / ${barriers.length} ACTIVE`;
+    $("barrier-indicator").classList.toggle("active", activeBarriers > 0);
     level.nodes.forEach((node, i) => {
       const status = $(`node-${i}-status`);
       status.textContent = `${nodeIsActive(node) ? "ACTIVE" : "INACTIVE"} · ${String(Math.round(node.charge)).padStart(2, "0")}`;
@@ -194,7 +337,9 @@
       const status = $(`door-${i}-status`);
       status.textContent = activated ? "POWERED · OPEN" : ready ? "READY · SPACE" :
         i > state.doorProgress ? "WAIT · PREVIOUS DOOR" :
-        state.embers < door.emberCount ? `NEED ${door.emberCount} EMBERS` : `CHARGE ${door.nodes.map(n => String.fromCharCode(65 + n)).join(" + ")}`;
+        state.embers < door.emberCount ? `NEED ${door.emberCount} EMBERS` :
+          levelIndex === 2 && state.tokensSecured < door.tokensRequired ? `SECURE ${door.tokensRequired} TOKENS` :
+            `CHARGE ${door.nodes.map(n => String.fromCharCode(65 + n)).join(" + ")}`;
       $(`door-${i}-lamp`).style.background = activated || ready ? "#69e5ce" : "";
       $(`door-${i}-lamp`).style.boxShadow = activated || ready ? "0 0 9px #69e5ce" : "";
     });
@@ -202,11 +347,20 @@
 
   function doCollectOrTransfer() {
     if (state.game !== "playing") return;
+    const token = energyTokens.find(item => !item.secured && !item.lost && distance(playerCenter(), item) < 42);
+    if (token) {
+      token.secured = true;
+      state.tokensSecured++;
+      state.reserve = clamp(state.reserve + 10, 0, 100);
+      emit(token.x, token.y, "#ffc66f", 17, 3);
+      updateHud();
+      return;
+    }
     const ember = level.embers.find(item => !item.collected && distance(playerCenter(), item) < 48);
     if (ember) {
       ember.collected = true;
       state.embers++;
-      state.reserve = clamp(state.reserve + 18, 0, 100);
+      state.reserve = clamp(state.reserve + (levelIndex === 2 ? 18 * (ember.energy / 100) : 18), 0, 100);
       emit(ember.x, ember.y, "#71f0f3", 15, 3);
       updateHud();
       return;
@@ -235,6 +389,14 @@
 
   function interact() {
     if (state.game !== "playing") return;
+    const barrier = barriers.find(item => distance(playerCenter(), item.switch) < 82);
+    if (barrier) {
+      barrier.toggle();
+      state.interactFlash = 24;
+      emit(barrier.x, barrier.y + 110, barrier.active ? "#77eaf0" : "#829ba1", 14, 2);
+      updateHud();
+      return;
+    }
     const door = getDoors().find(item => distance(playerCenter(), { x: item.x + item.w / 2, y: item.y + item.h / 2 }) < 105);
     if (!door) return;
     const index = getDoors().indexOf(door);
@@ -261,7 +423,9 @@
     const left = input.has("ArrowLeft") || input.has("a");
     const right = input.has("ArrowRight") || input.has("d");
     const jump = input.has("ArrowUp") || input.has("w");
-    player.vx = (right ? 2.5 : 0) - (left ? 2.5 : 0);
+    updateWind(frame);
+    const playerWind = level.wind ? state.windDirection * state.windIntensity * .72 : 0;
+    player.vx = clamp((right ? 2.5 : 0) - (left ? 2.5 : 0) + playerWind, -3.2, 3.2);
     if (player.vx) player.facing = Math.sign(player.vx);
     if (jump && player.grounded) { player.vy = -8.7; player.grounded = false; }
     player.x = clamp(player.x + player.vx * frame, 5, W - player.w - 5);
@@ -280,12 +444,28 @@
     }
     if (player.y > H) { player.x = level.player.x; player.y = level.player.y; player.vy = 0; }
 
+    if (level.wind) {
+      level.embers.forEach(ember => {
+        if (ember.collected || ember.expired) return;
+        ember.energy = Math.max(0, ember.energy - .008 * frame);
+        if (ember.energy === 0) ember.expired = true;
+      });
+      energyTokens.forEach(token => token.update(frame, level.platforms, state.windDirection * (level.wind.base + state.gustFactor * level.wind.gust), barriers));
+      const recoverable = state.tokensSecured + energyTokens.filter(token => !token.lost && !token.secured).length;
+      if (recoverable < level.objectives[0].tokensRequired) setEndState("lost");
+      const availableEmbers = state.embers + level.embers.filter(ember => !ember.collected && !ember.expired).length;
+      if (availableEmbers < level.requiredEmbers) setEndState("lost");
+    }
+
     const selected = level.nodes[state.target];
     // Fog attenuates only the selected beam path; timing the clear gaps restores full output.
     state.fogInterference = level.fog ? getFogInterference(selected) : 0;
     const efficiency = 1 - state.fogInterference * .82;
-    selected.charge = clamp(selected.charge + (level.fog ? .055 * efficiency : .023) * frame, 0, 100);
-    state.reserve = level.fog
+    const harvestRate = level.wind ? .04 : level.fog ? .055 * efficiency : .023;
+    selected.charge = clamp(selected.charge + harvestRate * frame, 0, 100);
+    state.reserve = level.wind
+      ? clamp(state.reserve - (.0055 + state.windIntensity * .004) * frame, 0, 100)
+      : level.fog
       ? clamp(state.reserve - (.009 - (state.fogInterference < .1 ? .001 : 0)) * frame, 0, 100)
       : clamp(state.reserve - .006 * frame, 0, 100);
     if (selected.charge > 0 && Math.random() < .18) emit(selected.x, selected.y - 27, "#ff9d55", 1, 1.1);
@@ -293,10 +473,35 @@
       if (!ember.collected && Math.random() < .3) emit(ember.x, ember.y, "#6fe8ed", 1, .6);
     }
     if (state.reserve <= 0) setEndState("lost");
+    if (level.wind && state.reserve <= 0) setEndState("lost");
     if (state.transferFlash > 0) state.transferFlash -= frame;
     if (state.interactFlash > 0) state.interactFlash -= frame;
     updateParticles(frame);
     updateHud();
+  }
+
+  function updateWind(frame) {
+    if (!level.wind) {
+      state.windIntensity = 0;
+      state.gustFactor = 0;
+      state.gusting = false;
+      state.screenShake = 0;
+      return;
+    }
+    const { period, gustStart, gustDuration, base } = level.wind;
+    const cycle = state.elapsed % period;
+    const cycleNumber = Math.floor(state.elapsed / period);
+    state.windDirection = cycleNumber % 2 === 0 ? 1 : -1;
+    const gustProgress = (cycle - gustStart) / gustDuration;
+    const gustWave = gustProgress >= 0 && gustProgress <= 1 ? Math.sin(gustProgress * Math.PI) : 0;
+    state.gustFactor = gustWave;
+    state.gusting = gustWave > .12;
+    state.windIntensity = clamp((base + gustWave * level.wind.gust) / (base + level.wind.gust), 0, 1);
+    state.screenShake = Math.max(0, (state.windIntensity - .55) * 2.8);
+    if (state.gusting && Math.random() < .22 * frame) {
+      const x = state.windDirection > 0 ? -8 : W + 8;
+      emit(x, 100 + Math.random() * 450, "rgba(165,218,226,.7)", 1, 1.3);
+    }
   }
 
   function updateParticles(frame) {
@@ -309,7 +514,7 @@
 
   function getFogInterference(node) {
     let interference = 0;
-    const beamStart = level.prism;
+    const beamStart = activePrism();
     const beamEnd = { x: node.x, y: node.y - 30 };
     for (const band of level.fog || []) {
       if (band.y < Math.min(beamStart.y, beamEnd.y) || band.y > Math.max(beamStart.y, beamEnd.y)) continue;
@@ -323,22 +528,32 @@
 
   function draw() {
     ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    if (state.screenShake > 0) {
+      ctx.translate(Math.sin(state.elapsed * 47) * state.screenShake, Math.cos(state.elapsed * 39) * state.screenShake * .65);
+    }
     drawBackground();
     drawRoom();
+    drawWindTrails();
     drawBeam();
     drawFog();
     drawPlatforms();
     drawEmbers();
+    drawEnergyTokens();
+    drawBarriers();
+    drawNodeLinks();
     drawThermopiles();
     drawDoor();
     drawPlayer();
     drawParticles();
     drawTouchControls();
+    ctx.restore();
   }
 
   function drawBackground() {
     const sky = ctx.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, "#102f43"); sky.addColorStop(.58, "#0b2937"); sky.addColorStop(1, "#071720");
+    sky.addColorStop(0, level.wind ? "#182d3e" : "#102f43");
+    sky.addColorStop(.58, level.wind ? "#132c3b" : "#0b2937"); sky.addColorStop(1, "#071720");
     ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
     for (const star of stars) {
       ctx.globalAlpha = .25 + .45 * (Math.sin(state.elapsed * 1.2 + star.phase) + 1) / 2;
@@ -349,12 +564,13 @@
     ctx.save();
     ctx.beginPath(); ctx.rect(0, 195, W, 210); ctx.clip();
     const sea = ctx.createLinearGradient(0, 240, 0, 405);
-    sea.addColorStop(0, "#123b4b"); sea.addColorStop(1, "#071b2a");
+    sea.addColorStop(0, level.wind ? "#1b3c50" : "#123b4b"); sea.addColorStop(1, "#071b2a");
     ctx.fillStyle = sea; ctx.fillRect(0, 195, W, 210);
     for (let i = 0; i < 10; i++) {
       const y = 257 + i * 14;
-      const offset = (state.elapsed * (10 + i * 2)) % 175;
-      ctx.globalAlpha = .09 + i * .006;
+      const speed = level.wind ? 24 + i * 6 : 10 + i * 2;
+      const offset = (state.elapsed * speed * state.windDirection) % 175;
+      ctx.globalAlpha = level.wind ? .12 + i * .009 : .09 + i * .006;
       ctx.fillStyle = i % 2 ? "#65d2d3" : "#b2c5bd";
       for (let x = -200 + offset; x < W; x += 230) ctx.fillRect(x, y, 108 + (i % 3) * 28, 1 + (i % 2));
     }
@@ -413,6 +629,15 @@
     // Fine seams in the floor.
     ctx.fillStyle = "#183039"; ctx.fillRect(0, 590, W, 90);
     ctx.fillStyle = "#2c4145"; ctx.fillRect(0, 590, W, 6);
+    if (level.wind) {
+      for (const gap of [{ x: 360, w: 115 }, { x: 805, w: 125 }]) {
+        ctx.fillStyle = "#071925"; ctx.fillRect(gap.x, 590, gap.w, 90);
+        for (let i = 0; i < 6; i++) {
+          const waveX = gap.x + ((state.elapsed * (25 + i * 5) * state.windDirection + i * 37) % gap.w + gap.w) % gap.w;
+          ctx.fillStyle = "rgba(80,178,194,.28)"; ctx.fillRect(waveX, 610 + i * 10, 23 + i * 2, 2);
+        }
+      }
+    }
     ctx.strokeStyle = "rgba(157,194,188,.1)";
     for (let x = 35; x < W; x += 65) { ctx.beginPath(); ctx.moveTo(x, 599); ctx.lineTo(x, 680); ctx.stroke(); }
     for (let y = 620; y < 680; y += 26) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
@@ -420,6 +645,7 @@
 
   function drawBeam() {
     const target = level.nodes[state.target];
+    const prism = activePrism();
     const pulse = .63 + Math.sin(state.elapsed * 4) * .06;
     const path = getBeamPath(target);
     ctx.save();
@@ -437,9 +663,9 @@
       const split = .58;
       let x, y;
       if (t < split) {
-        const q = t / split; x = 186 + (level.prism.x - 186) * q; y = level.source.y + (level.prism.y - level.source.y) * q;
+        const q = t / split; x = 186 + (prism.x - 186) * q; y = level.source.y + (prism.y - level.source.y) * q;
       } else {
-        const q = (t - split) / (1 - split); x = level.prism.x + (target.x - level.prism.x) * q; y = level.prism.y + (target.y - 30 - level.prism.y) * q;
+        const q = (t - split) / (1 - split); x = prism.x + (target.x - prism.x) * q; y = prism.y + (target.y - 30 - prism.y) * q;
       }
       ctx.fillStyle = "#fff3c2"; ctx.fillRect(x - 2, y - 2, 4, 4);
     }
@@ -447,13 +673,14 @@
   }
 
   function getBeamPath(target) {
+    const prism = activePrism();
     const end = { x: target.x, y: target.y - 30 };
-    const points = [{ x: 186, y: level.source.y }, level.prism];
-    const bands = (level.fog || []).filter(band => band.y > level.prism.y && band.y < end.y)
+    const points = [{ x: 186, y: level.source.y }, prism];
+    const bands = (level.fog || []).filter(band => band.y > prism.y && band.y < end.y)
       .sort((a, b) => a.y - b.y);
     for (const band of bands) {
-      const progress = (band.y - level.prism.y) / (end.y - level.prism.y);
-      const beamX = level.prism.x + (end.x - level.prism.x) * progress;
+      const progress = (band.y - prism.y) / (end.y - prism.y);
+      const beamX = prism.x + (end.x - prism.x) * progress;
       const bandX = band.baseX + Math.sin(state.elapsed * band.speed + band.phase) * band.amplitude;
       if (beamX < bandX || beamX > bandX + band.width) continue;
       const kink = 15 + Math.sin(state.elapsed * 5 + band.phase) * 7;
@@ -463,6 +690,10 @@
     return points;
   }
 
+  function activePrism() {
+    return level.prisms ? level.prisms[state.target] : level.prism;
+  }
+
   function traceBeam(points) {
     ctx.beginPath();
     ctx.moveTo(points[0].x, points[0].y);
@@ -470,20 +701,24 @@
   }
 
   function drawPrism() {
-    const { x, y } = level.prism;
-    ctx.save(); ctx.translate(x, y);
-    const angle = state.target === 0 ? -.38 : .38;
-    ctx.rotate(angle);
-    ctx.shadowColor = "#8ff8ff"; ctx.shadowBlur = 16;
-    ctx.fillStyle = "rgba(116,231,236,.18)";
-    ctx.strokeStyle = "#a9f6f2"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(0, -23); ctx.lineTo(22, 0); ctx.lineTo(0, 23); ctx.lineTo(-22, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "rgba(251,255,219,.82)"; ctx.fillRect(-3, -17, 6, 34);
-    ctx.restore();
-    ctx.strokeStyle = "rgba(117,229,232,.48)"; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(x, y - 31); ctx.lineTo(x, y - 25); ctx.stroke();
-    ctx.fillStyle = "#d4f4eb"; ctx.font = "9px monospace"; ctx.textAlign = "center";
-    ctx.fillText(`PRISM · ${String.fromCharCode(65 + state.target)}`, x, y - 39);
+    const mirrors = level.prisms || [{ ...level.prism, node: state.target }];
+    mirrors.forEach((mirror, i) => {
+      const { x, y } = mirror;
+      const selected = level.prisms ? i === state.target : true;
+      ctx.save(); ctx.translate(x, y);
+      ctx.rotate(level.prisms ? mirror.angle : (state.target === 0 ? -.38 : .38));
+      ctx.shadowColor = selected ? "#8ff8ff" : "#477a83"; ctx.shadowBlur = selected ? 16 : 7;
+      ctx.fillStyle = selected ? "rgba(116,231,236,.2)" : "rgba(116,180,190,.1)";
+      ctx.strokeStyle = selected ? "#a9f6f2" : "#6e9a9f"; ctx.lineWidth = selected ? 2 : 1;
+      ctx.beginPath(); ctx.moveTo(0, -23); ctx.lineTo(22, 0); ctx.lineTo(0, 23); ctx.lineTo(-22, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "rgba(251,255,219,.82)"; ctx.fillRect(-3, -17, 6, 34);
+      ctx.restore();
+      ctx.fillStyle = selected ? "#d4f4eb" : "#87aeb2"; ctx.font = "8px monospace"; ctx.textAlign = "center";
+      ctx.fillText(`MIRROR ${String.fromCharCode(65 + i)}`, x, y - 34);
+      if (selected) {
+        ctx.strokeStyle = "rgba(117,229,232,.55)"; ctx.strokeRect(x - 27, y - 28, 54, 56);
+      }
+    });
     ctx.textAlign = "left";
   }
 
@@ -518,12 +753,30 @@
     }
   }
 
+  function drawNodeLinks() {
+    if (level.nodes.length < 2) return;
+    for (let i = 0; i < level.nodes.length - 1; i++) {
+      const a = level.nodes[i], b = level.nodes[i + 1];
+      const energized = Math.min(a.charge, b.charge) / 100;
+      ctx.strokeStyle = "rgba(120,151,145,.35)"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y - 7); ctx.lineTo(b.x, b.y - 7); ctx.stroke();
+      if (energized > 0) {
+        ctx.strokeStyle = `rgba(255,157,81,${.25 + energized * .7})`;
+        ctx.lineWidth = 2; ctx.shadowColor = "#ff9d55"; ctx.shadowBlur = 7;
+        ctx.beginPath(); ctx.moveTo(a.x, a.y - 7); ctx.lineTo(b.x, b.y - 7); ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+    }
+  }
+
   function drawEmbers() {
     for (const ember of level.embers) {
-      if (ember.collected) continue;
+      if (ember.collected || ember.expired) continue;
       const bob = Math.sin(state.elapsed * 3 + ember.x) * 3;
       ctx.save(); ctx.translate(ember.x, ember.y + bob);
-      ctx.shadowColor = "#62f0f4"; ctx.shadowBlur = 15;
+      const energyAlpha = levelIndex === 2 ? .35 + .65 * ember.energy / 100 : 1;
+      ctx.globalAlpha = energyAlpha;
+      ctx.shadowColor = "#62f0f4"; ctx.shadowBlur = 15 * energyAlpha;
       ctx.fillStyle = "#53dfe7"; ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(7, 0); ctx.lineTo(0, 8); ctx.lineTo(-7, 0); ctx.closePath(); ctx.fill();
       ctx.fillStyle = "#d9ffff"; ctx.fillRect(-1, -4, 2, 7);
       ctx.restore();
@@ -553,14 +806,45 @@
       }
     });
     // The prism stand and selector cable.
-    const standHeight = 565 - level.prism.y;
-    ctx.fillStyle = "#36494a"; ctx.fillRect(level.prism.x - 4, level.prism.y + 24, 8, standHeight - 24);
-    ctx.fillStyle = "#657777"; ctx.fillRect(level.prism.x - 17, 565, 34, 7);
+    const mirrors = level.prisms || [level.prism];
+    mirrors.forEach(mirror => {
+      const standHeight = 565 - mirror.y;
+      ctx.fillStyle = "#36494a"; ctx.fillRect(mirror.x - 3, mirror.y + 24, 6, Math.max(0, standHeight - 24));
+      ctx.fillStyle = "#657777"; ctx.fillRect(mirror.x - 12, 565, 24, 6);
+    });
   }
 
   function drawDoor() {
     getDoors().forEach((d, i) => {
       const open = i < state.doorProgress || state.game === "won";
+      if (levelIndex === 2) {
+        const cx = d.x + d.w / 2;
+        const cy = d.y + 43;
+        const charge = level.nodes.reduce((sum, node) => sum + node.charge, 0) / (level.nodes.length * 100);
+        const glow = ctx.createRadialGradient(cx, cy, 2, cx, cy, 67);
+        glow.addColorStop(0, `rgba(255,173,83,${.12 + charge * .38})`);
+        glow.addColorStop(1, "rgba(255,147,67,0)");
+        ctx.fillStyle = glow; ctx.fillRect(d.x - 42, d.y - 40, d.w + 84, d.h + 66);
+        ctx.fillStyle = "#263b42"; ctx.fillRect(d.x - 8, d.y - 9, d.w + 16, d.h + 12);
+        ctx.fillStyle = "#516264"; ctx.fillRect(d.x - 3, d.y - 4, d.w + 6, d.h + 4);
+        ctx.fillStyle = "#172a31"; ctx.fillRect(d.x, d.y, d.w, d.h);
+        ctx.strokeStyle = "#728889"; ctx.lineWidth = 2; ctx.strokeRect(d.x + 5, d.y + 5, d.w - 10, d.h - 10);
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(state.elapsed * (open ? .9 : .35));
+        ctx.strokeStyle = open ? "#8ff7e1" : "#c28954"; ctx.lineWidth = 3;
+        ctx.shadowColor = open ? "#70f1db" : "#ff9b55"; ctx.shadowBlur = open ? 17 : 8;
+        ctx.beginPath(); ctx.arc(0, 0, 22, .25, Math.PI * 1.72); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 14, Math.PI, Math.PI * 2.45); ctx.stroke();
+        for (let spoke = 0; spoke < 4; spoke++) {
+          ctx.rotate(Math.PI / 2); ctx.fillStyle = "#d7c08c"; ctx.fillRect(-2, -26, 4, 8);
+        }
+        ctx.restore();
+        ctx.fillStyle = open ? "#8cf5de" : "#f2ae60"; ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = open ? 14 : 6;
+        ctx.fillRect(cx - 4, cy - 4, 8, 8); ctx.shadowBlur = 0;
+        ctx.fillStyle = "#8fa4a4"; ctx.font = "8px monospace"; ctx.textAlign = "center";
+        ctx.fillText(open ? "LANTERN ONLINE" : "LANTERN CORE", cx, d.y - 14);
+        ctx.textAlign = "left";
+        return;
+      }
       ctx.fillStyle = "#263b42"; ctx.fillRect(d.x - 8, d.y - 9, d.w + 16, d.h + 12);
       ctx.fillStyle = "#516264"; ctx.fillRect(d.x - 3, d.y - 4, d.w + 6, d.h + 4);
       ctx.fillStyle = open ? "#081b22" : "#1c3037"; ctx.fillRect(d.x, d.y, d.w, d.h);
@@ -573,6 +857,73 @@
       }
       ctx.fillStyle = "#72898a"; ctx.font = "9px monospace"; ctx.fillText(d.label || "AUX", d.x + 7, d.y - 14);
     });
+  }
+
+  function drawWindTrails() {
+    if (!level.wind) return;
+    ctx.save();
+    ctx.globalAlpha = .12 + state.windIntensity * .3;
+    ctx.strokeStyle = state.gusting ? "#c4e7e9" : "#7fc8d0";
+    ctx.lineWidth = state.gusting ? 2 : 1;
+    for (let i = 0; i < 28; i++) {
+      const speed = 42 + (i % 7) * 13;
+      const rawX = i * 53 + state.elapsed * speed * state.windDirection;
+      const x = ((rawX % (W + 80)) + (W + 80)) % (W + 80) - 40;
+      const y = 90 + (i * 47) % 475 + Math.sin(state.elapsed * 2 + i) * 7;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + state.windDirection * (9 + state.windIntensity * 21), y - 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawEnergyTokens() {
+    energyTokens.forEach((token, i) => {
+      if (token.secured || token.lost) return;
+      const bob = token.grounded ? Math.sin(state.elapsed * 4 + token.phase) * 2 : 0;
+      ctx.save();
+      ctx.translate(token.x, token.y + bob);
+      ctx.rotate(Math.sin(state.elapsed * 3 + token.phase) * .16);
+      ctx.shadowColor = "#ffb452"; ctx.shadowBlur = 16;
+      ctx.fillStyle = "#ffb956";
+      ctx.beginPath(); ctx.moveTo(0, -token.radius); ctx.lineTo(token.radius, 0); ctx.lineTo(0, token.radius); ctx.lineTo(-token.radius, 0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#fff2bc"; ctx.fillRect(-2, -4, 4, 8);
+      ctx.restore();
+      ctx.fillStyle = "#f4d296"; ctx.font = "7px monospace"; ctx.textAlign = "center";
+      ctx.fillText(`CAP ${i + 1}`, token.x, token.y - 14);
+    });
+    ctx.textAlign = "left";
+  }
+
+  function drawBarriers() {
+    barriers.forEach((barrier, i) => {
+      ctx.fillStyle = "#384b50"; ctx.fillRect(barrier.x - 4, barrier.y, 8, barrier.h);
+      ctx.fillStyle = "#708c8c";
+      ctx.fillRect(barrier.x - 8, barrier.y - 4, 16, 8);
+      ctx.fillRect(barrier.x - 8, barrier.y + barrier.h - 4, 16, 8);
+      if (barrier.active) {
+        ctx.save();
+        ctx.globalAlpha = .2 + Math.sin(state.elapsed * 8 + i) * .05;
+        ctx.fillStyle = "#63e6ed"; ctx.shadowColor = "#68e5ee"; ctx.shadowBlur = 20;
+        ctx.fillRect(barrier.x - 3, barrier.y, 6, barrier.h);
+        ctx.globalAlpha = .72;
+        for (let y = barrier.y + ((state.elapsed * 36) % 28); y < barrier.y + barrier.h; y += 28) {
+          ctx.fillRect(barrier.x - 7, y, 14, 2);
+        }
+        ctx.restore();
+      } else {
+        ctx.fillStyle = "#6b7374"; ctx.fillRect(barrier.x - 2, barrier.y + 9, 4, barrier.h - 18);
+      }
+      const sw = barrier.switch;
+      ctx.fillStyle = barrier.active ? "#4ebdc2" : "#47595b";
+      ctx.fillRect(sw.x - 10, sw.y - 19, 20, 19);
+      ctx.fillStyle = barrier.active ? "#c2ffff" : "#a8bbaf";
+      ctx.fillRect(sw.x - 5, sw.y - 14, 10, 7);
+      ctx.fillStyle = "#9bb6b8"; ctx.font = "7px monospace"; ctx.textAlign = "center";
+      ctx.fillText(barrier.active ? "FIELD ON" : `SWITCH ${i + 1}`, sw.x, sw.y - 25);
+    });
+    ctx.textAlign = "left";
   }
 
   function drawPlayer() {
@@ -636,11 +987,43 @@
     const rect = canvas.getBoundingClientRect();
     const mx = (event.clientX - rect.left) * W / rect.width;
     const my = (event.clientY - rect.top) * H / rect.height;
-    if (Math.hypot(mx - level.prism.x, my - level.prism.y) < 65) {
+    const switchBarrier = barriers.find(barrier => distance({ x: mx, y: my }, barrier.switch) < 34);
+    if (switchBarrier) {
+      switchBarrier.toggle();
+      emit(switchBarrier.x, switchBarrier.y + 110, switchBarrier.active ? "#77eaf0" : "#829ba1", 14, 2);
+      updateHud();
+      return;
+    }
+    if (level.prisms) {
+      const mirror = level.prisms.find(item => distance({ x: mx, y: my }, item) < 65);
+      if (mirror) {
+        state.target = mirror.node;
+        mirror.angle += Math.PI / 4;
+        emit(mirror.x, mirror.y, "#c2ffff", 10, 2);
+      }
+    } else if (Math.hypot(mx - level.prism.x, my - level.prism.y) < 65) {
       state.target = (state.target + 1) % level.nodes.length;
       emit(level.prism.x, level.prism.y, "#c2ffff", 10, 2);
     }
   });
+  canvas.addEventListener("pointerdown", event => {
+    if (event.pointerType !== "mouse" || !level.prisms) return;
+    const rect = canvas.getBoundingClientRect();
+    const point = { x: (event.clientX - rect.left) * W / rect.width, y: (event.clientY - rect.top) * H / rect.height };
+    draggingMirror = level.prisms.find(mirror => distance(point, mirror) < 38) || null;
+    if (draggingMirror) {
+      state.target = draggingMirror.node;
+      canvas.setPointerCapture(event.pointerId);
+    }
+  });
+  canvas.addEventListener("pointermove", event => {
+    if (!draggingMirror) return;
+    const rect = canvas.getBoundingClientRect();
+    draggingMirror.x = clamp((event.clientX - rect.left) * W / rect.width, 40, W - 40);
+    draggingMirror.y = clamp((event.clientY - rect.top) * H / rect.height, 70, 480);
+  });
+  canvas.addEventListener("pointerup", () => { draggingMirror = null; });
+  canvas.addEventListener("pointercancel", () => { draggingMirror = null; });
   $("restart").addEventListener("click", reset);
   document.querySelectorAll(".level-button").forEach(button => {
     button.addEventListener("click", () => loadLevel(Number(button.dataset.level)));
