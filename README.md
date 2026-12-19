@@ -85,3 +85,16 @@ Project Structure
 - "style.css" – Game styling.
 - "game.js" – Game logic and interactions.
 - "README.md" – Project documentation.
+Game Development Features
+
+- Multi-level game architecture
+- Interactive puzzle mechanics
+- Dynamic level progression
+- Player interaction system
+- Responsive game interface
+- Visual feedback and animations
+- Browser-based gameplay
+
+Development Approach
+
+The project is developed incrementally, with each level introducing new gameplay elements while maintaining the existing game structure.
