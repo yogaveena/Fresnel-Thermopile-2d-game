@@ -98,3 +98,17 @@ Game Development Features
 Development Approach
 
 The project is developed incrementally, with each level introducing new gameplay elements while maintaining the existing game structure.
+
+
+Game Objectives
+
+The main objectives of Fresnel Thermopile are:
+
+- Explore different game environments.
+- Solve puzzles using interactive elements.
+- Complete challenges in each level.
+- Collect required items and rewards.
+- Unlock new stages through progression.
+- Improve problem-solving skills through gameplay.
+
+Each level provides a unique experience and encourages players to explore new strategies.
