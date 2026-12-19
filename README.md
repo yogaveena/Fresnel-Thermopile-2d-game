@@ -147,3 +147,17 @@ Fresnel Thermopile focuses on providing an engaging and accessible gaming experi
 - Immediate feedback for player actions.
 
 The design aims to make the game enjoyable while encouraging exploration and problem-solving.
+
+Testing and Quality Assurance
+
+The game development process includes:
+
+- Checking level loading functionality.
+- Testing player controls.
+- Verifying puzzle interactions.
+- Checking level unlocking conditions.
+- Testing navigation between levels.
+- Reviewing the game interface.
+- Identifying and fixing functional errors.
+
+Regular testing helps maintain a consistent gameplay experience.
