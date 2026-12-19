@@ -183,3 +183,16 @@ The game is designed to provide simple and clear player interaction.
 - Consistent controls are maintained across levels.
 - Clear visual elements guide player actions.
 - The interface aims to make gameplay easy to understand.
+
+Future Improvements
+
+The project can be expanded with new features and enhancements in future updates.
+
+- Introduce more challenging levels.
+- Improve visual effects and animations.
+- Add additional background music and sound effects.
+- Enhance the user interface.
+- Improve gameplay performance.
+- Add new interactive puzzle elements.
+
+These improvements will help make the game more engaging and enjoyable.
