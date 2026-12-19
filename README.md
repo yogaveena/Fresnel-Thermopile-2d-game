@@ -112,3 +112,25 @@ The main objectives of Fresnel Thermopile are:
 - Improve problem-solving skills through gameplay.
 
 Each level provides a unique experience and encourages players to explore new strategies.
+
+Technologies and Tools
+
+HTML5
+
+Used to structure the game interface and canvas elements.
+
+CSS3
+
+Used to design layouts, colours, animations, and visual effects.
+
+JavaScript
+
+Used to implement game logic, player interactions, level progression, and puzzle mechanics.
+
+Visual Studio Code
+
+Used as the primary code editor for development and debugging.
+
+GitHub
+
+Used for source code management, version control, and project hosting.
