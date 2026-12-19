@@ -9,6 +9,9 @@
   // Level content is data-driven so later rooms can reuse the same engine.
   const LEVELS = [{
     title: "THE FIRST BEACON",
+    shortTitle: "THE FIRST BEACON",
+    startReserve: 45,
+    requiredEmbers: 2,
     player: { x: 82, y: 534 },
     platforms: [
       { x: 0, y: 590, w: 1200, h: 90, type: "floor" },
@@ -29,9 +32,48 @@
     prism: { x: 440, y: 350 },
     source: { x: 165, y: 345 },
     door: { x: 1084, y: 493, w: 54, h: 97 }
+  }, {
+    title: "THE SHIFTING FOG",
+    shortTitle: "THE SHIFTING FOG",
+    startReserve: 78,
+    requiredEmbers: 2,
+    player: { x: 75, y: 534 },
+    platforms: [
+      { x: 0, y: 590, w: 1200, h: 90, type: "floor" },
+      { x: 240, y: 520, w: 125, h: 16 },
+      { x: 385, y: 455, w: 110, h: 16 },
+      { x: 535, y: 520, w: 110, h: 16 },
+      { x: 690, y: 455, w: 112, h: 16 },
+      { x: 835, y: 510, w: 120, h: 16 },
+      { x: 945, y: 430, w: 100, h: 16 },
+      { x: 440, y: 565, w: 78, h: 25, type: "machine" },
+      { x: 570, y: 565, w: 78, h: 25, type: "machine" },
+      { x: 700, y: 565, w: 78, h: 25, type: "machine" }
+    ],
+    embers: [
+      { x: 278, y: 491, collected: false },
+      { x: 742, y: 426, collected: false }
+    ],
+    nodes: [
+      { x: 478, y: 545, charge: 0 },
+      { x: 609, y: 545, charge: 0 },
+      { x: 739, y: 545, charge: 0 }
+    ],
+    prism: { x: 350, y: 337 },
+    source: { x: 165, y: 345 },
+    doors: [
+      { x: 966, y: 493, w: 46, h: 97, label: "AUX 1", nodes: [0, 1], charge: 25, emberCount: 1 },
+      { x: 1080, y: 493, w: 46, h: 97, label: "AUX 2", nodes: [1, 2], charge: 30, emberCount: 2 }
+    ],
+    fog: [
+      { y: 389, width: 220, baseX: 485, amplitude: 285, speed: .38, phase: 0, color: "rgba(110,170,193,.19)" },
+      { y: 468, width: 250, baseX: 640, amplitude: 270, speed: .29, phase: 1.8, color: "rgba(158,174,184,.2)" },
+      { y: 337, width: 180, baseX: 730, amplitude: 235, speed: .22, phase: 3.2, color: "rgba(104,161,188,.12)" }
+    ]
   }];
 
-  const level = LEVELS[0];
+  let levelIndex = 0;
+  let level = LEVELS[levelIndex];
   const input = new Set();
   const particles = [];
   const stars = Array.from({ length: 75 }, (_, i) => ({
@@ -42,22 +84,56 @@
   }));
   const player = { x: level.player.x, y: level.player.y, w: 24, h: 38, vx: 0, vy: 0, grounded: false, facing: 1 };
   const state = {
-    reserve: 45, embers: 0, target: 0, elapsed: 0, game: "playing",
-    transferFlash: 0, interactFlash: 0, lastTime: 0
+    reserve: level.startReserve, embers: 0, target: 0, elapsed: 0, game: "playing",
+    doorProgress: 0, fogInterference: 0, transferFlash: 0, interactFlash: 0, lastTime: 0
   };
   const $ = (id) => document.getElementById(id);
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
   function reset() {
+    loadLevel(levelIndex);
+  }
+
+  function loadLevel(index) {
+    levelIndex = clamp(index, 0, LEVELS.length - 1);
+    level = LEVELS[levelIndex];
     player.x = level.player.x; player.y = level.player.y;
     player.vx = 0; player.vy = 0; player.grounded = false;
-    state.reserve = 45; state.embers = 0; state.target = 0;
+    state.reserve = level.startReserve; state.embers = 0; state.target = 0;
     state.elapsed = 0; state.game = "playing";
+    state.doorProgress = 0; state.fogInterference = 0;
     level.nodes.forEach(node => { node.charge = 0; });
     level.embers.forEach(ember => { ember.collected = false; });
     particles.length = 0;
     $("game-message").classList.remove("visible");
+    $("level-tag").textContent = `LEVEL 0${levelIndex + 1} · ${level.title}`;
+    document.title = `Fresnel Thermopile — Level 0${levelIndex + 1}: ${level.title}`;
+    $("level-hint").textContent = levelIndex === 0
+      ? "Aim at both nodes. E gathers embers or transfers charge. Power both nodes, collect 2, then use SPACE at the door."
+      : "Watch the moving fog for CLEAR paths. Aim each node; E transfers charge. Collect 2 embers, then power AUX 1 before AUX 2.";
+    $("field-note-title").textContent = levelIndex === 0 ? "YOUR FIRST BEACON" : "THE SHIFTING FOG";
+    document.querySelectorAll(".level-button").forEach(button => button.classList.toggle("active", Number(button.dataset.level) === levelIndex));
+    $("fog-indicator").classList.toggle("visible", Boolean(level.fog));
+    buildObjectiveHud();
     updateHud();
+  }
+
+  function buildObjectiveHud() {
+    const nodePanel = $("node-panel");
+    nodePanel.innerHTML = "";
+    level.nodes.forEach((node, i) => {
+      const letter = String.fromCharCode(65 + i);
+      nodePanel.insertAdjacentHTML("beforeend", `<div class="node-readout"><span class="node-glyph">${letter}</span><span><b>THERMOPILE ${letter}</b><small id="node-${i}-status">INACTIVE · 00</small></span><span class="node-bar"><i id="node-${i}-fill"></i></span></div>`);
+    });
+    const doorPanel = $("door-panel");
+    doorPanel.innerHTML = "";
+    getDoors().forEach((door, i) => {
+      doorPanel.insertAdjacentHTML("beforeend", `<div class="door-readout"><span class="door-icon">▥</span><span><b>${door.label || "AUXILIARY DOOR"}</b><small id="door-${i}-status">LOCKED</small></span><span id="door-${i}-lamp" class="door-lamp"></span></div>`);
+    });
+  }
+
+  function getDoors() {
+    return level.doors || [{ ...level.door, label: "AUXILIARY DOOR", nodes: [0, 1], charge: 25, emberCount: 2 }];
   }
 
   function emit(x, y, color, count = 1, spread = 1) {
@@ -75,15 +151,24 @@
     if (state.game !== "playing") return;
     state.game = kind;
     const won = kind === "won";
-    $("game-message").innerHTML = `<div class="message-card"><div class="stamp">${won ? "BEACON ONLINE" : "THERMAL FAILURE"}</div><h2>${won ? "DOOR UNLOCKED" : "CORE EXTINGUISHED"}</h2><p>${won ? "Both thermopile nodes are balanced. The auxiliary passage is open — the coast is safe tonight." : "The reserve reached zero before the door could be powered. Restart and keep the beam harvesting."}</p><button type="button" id="play-again">${won ? "PLAY AGAIN" : "RESTART LEVEL"}</button></div>`;
+    const winText = levelIndex === 1
+      ? "Both auxiliary doors are powered in sequence. The shifting fog parts and the beacon reaches the open coast."
+      : "Both thermopile nodes are balanced. The auxiliary passage is open — the coast is safe tonight.";
+    $("game-message").innerHTML = `<div class="message-card"><div class="stamp">${won ? "BEACON ONLINE" : "THERMAL FAILURE"}</div><h2>${won ? "PASSAGE OPEN" : "CORE EXTINGUISHED"}</h2><p>${won ? winText : "The reserve reached zero before the doors could be powered. Restart and time your harvest between the fog bands."}</p><button type="button" id="play-again">${won ? "PLAY AGAIN" : "RESTART LEVEL"}</button></div>`;
     $("game-message").classList.add("visible");
     $("play-again").addEventListener("click", reset, { once: true });
   }
 
   function nodeIsActive(node) { return node.charge >= 20; }
-  function doorReady() {
-    return level.nodes.every(node => node.charge >= 25) &&
-      level.nodes[0].charge + level.nodes[1].charge >= 60 && state.embers >= 2;
+  function doorReady(index = state.doorProgress) {
+    const door = getDoors()[index];
+    if (!door || index !== state.doorProgress) return false;
+    if (levelIndex === 0) {
+      return level.nodes.every(node => node.charge >= 25) &&
+        level.nodes[0].charge + level.nodes[1].charge >= 60 && state.embers >= 2;
+    }
+    return state.embers >= door.emberCount &&
+      door.nodes.every(nodeIndex => level.nodes[nodeIndex].charge >= door.charge);
   }
 
   function updateHud() {
@@ -93,17 +178,26 @@
     $("heat-state").textContent = energy < 18 ? "CRITICAL" : state.reserve > 52 ? "HARVESTING" : "STANDBY";
     $("ember-count").textContent = state.embers;
     $("ember-pips").querySelectorAll("i").forEach((pip, i) => pip.classList.toggle("filled", i < state.embers));
+    $("ember-card").querySelector(".meter-heading small").textContent = ` / ${level.embers.length}`;
+    $("fog-indicator").classList.toggle("warning", state.fogInterference > .35);
+    $("fog-status").textContent = state.fogInterference > .65 ? "DENSE · HARVEST LIMITED"
+      : state.fogInterference > .35 ? "REFRACTING · WEAK HARVEST" : "CLEAR · FULL HARVEST";
     level.nodes.forEach((node, i) => {
-      const key = i === 0 ? "a" : "b";
-      $(`node-${key}-status`).textContent = `${nodeIsActive(node) ? "ACTIVE" : "INACTIVE"} · ${String(Math.round(node.charge)).padStart(2, "0")}`;
-      $(`node-${key}-fill`).style.width = `${clamp(node.charge, 0, 100)}%`;
-      $(`node-${key}-status`).style.color = nodeIsActive(node) ? "#ffac69" : "";
+      const status = $(`node-${i}-status`);
+      status.textContent = `${nodeIsActive(node) ? "ACTIVE" : "INACTIVE"} · ${String(Math.round(node.charge)).padStart(2, "0")}`;
+      $(`node-${i}-fill`).style.width = `${clamp(node.charge, 0, 100)}%`;
+      status.style.color = nodeIsActive(node) ? "#ffac69" : "";
     });
-    const open = state.game === "won";
-    $("door-status").textContent = open ? "OPEN · BEACON ONLINE" :
-      doorReady() ? "READY · PRESS SPACE" : `LOCKED · ${state.embers < 2 ? "NEED 2 EMBERS" : "BALANCE A + B"}`;
-    $("door-lamp").style.background = open || doorReady() ? "#69e5ce" : "";
-    $("door-lamp").style.boxShadow = open || doorReady() ? "0 0 9px #69e5ce" : "";
+    getDoors().forEach((door, i) => {
+      const activated = i < state.doorProgress;
+      const ready = doorReady(i);
+      const status = $(`door-${i}-status`);
+      status.textContent = activated ? "POWERED · OPEN" : ready ? "READY · SPACE" :
+        i > state.doorProgress ? "WAIT · PREVIOUS DOOR" :
+        state.embers < door.emberCount ? `NEED ${door.emberCount} EMBERS` : `CHARGE ${door.nodes.map(n => String.fromCharCode(65 + n)).join(" + ")}`;
+      $(`door-${i}-lamp`).style.background = activated || ready ? "#69e5ce" : "";
+      $(`door-${i}-lamp`).style.boxShadow = activated || ready ? "0 0 9px #69e5ce" : "";
+    });
   }
 
   function doCollectOrTransfer() {
@@ -120,9 +214,11 @@
     const nearNode = level.nodes.findIndex(node => distance(playerCenter(), node) < 65);
     if (nearNode < 0) return;
     const destination = level.nodes[nearNode];
-    const other = level.nodes[1 - nearNode];
+    const other = level.nodes
+      .filter((node, index) => index !== nearNode && node.charge >= 10)
+      .sort((a, b) => b.charge - a.charge)[0];
     let amount = 0;
-    if (other.charge >= 10) {
+    if (other) {
       amount = Math.min(12, other.charge, 100 - destination.charge);
       other.charge -= amount;
     } else if (state.reserve >= 10) {
@@ -139,12 +235,16 @@
 
   function interact() {
     if (state.game !== "playing") return;
-    if (distance(playerCenter(), { x: level.door.x + 25, y: level.door.y + 48 }) < 105) {
-      if (doorReady()) setEndState("won");
-      else {
-        state.interactFlash = 28;
-        if (state.reserve < 1) setEndState("lost");
-      }
+    const door = getDoors().find(item => distance(playerCenter(), { x: item.x + item.w / 2, y: item.y + item.h / 2 }) < 105);
+    if (!door) return;
+    const index = getDoors().indexOf(door);
+    if (doorReady(index)) {
+      state.doorProgress++;
+      emit(door.x + door.w / 2, door.y + 20, "#78ead5", 18, 3);
+      if (state.doorProgress >= getDoors().length) setEndState("won");
+      updateHud();
+    } else {
+      state.interactFlash = 28;
     }
   }
 
@@ -181,9 +281,13 @@
     if (player.y > H) { player.x = level.player.x; player.y = level.player.y; player.vy = 0; }
 
     const selected = level.nodes[state.target];
-    // The aligned Fresnel beam steadily charges its selected thermopile.
-    selected.charge = clamp(selected.charge + .023 * frame, 0, 100);
-    state.reserve = clamp(state.reserve + .008 * frame - .014 * frame, 0, 100);
+    // Fog attenuates only the selected beam path; timing the clear gaps restores full output.
+    state.fogInterference = level.fog ? getFogInterference(selected) : 0;
+    const efficiency = 1 - state.fogInterference * .82;
+    selected.charge = clamp(selected.charge + (level.fog ? .055 * efficiency : .023) * frame, 0, 100);
+    state.reserve = level.fog
+      ? clamp(state.reserve - (.009 - (state.fogInterference < .1 ? .001 : 0)) * frame, 0, 100)
+      : clamp(state.reserve - .006 * frame, 0, 100);
     if (selected.charge > 0 && Math.random() < .18) emit(selected.x, selected.y - 27, "#ff9d55", 1, 1.1);
     for (const ember of level.embers) {
       if (!ember.collected && Math.random() < .3) emit(ember.x, ember.y, "#6fe8ed", 1, .6);
@@ -203,11 +307,26 @@
     }
   }
 
+  function getFogInterference(node) {
+    let interference = 0;
+    const beamStart = level.prism;
+    const beamEnd = { x: node.x, y: node.y - 30 };
+    for (const band of level.fog || []) {
+      if (band.y < Math.min(beamStart.y, beamEnd.y) || band.y > Math.max(beamStart.y, beamEnd.y)) continue;
+      const progress = (band.y - beamStart.y) / (beamEnd.y - beamStart.y);
+      const beamX = beamStart.x + (beamEnd.x - beamStart.x) * progress;
+      const bandX = band.baseX + Math.sin(state.elapsed * band.speed + band.phase) * band.amplitude;
+      if (beamX >= bandX && beamX <= bandX + band.width) interference = Math.max(interference, .88);
+    }
+    return interference;
+  }
+
   function draw() {
     ctx.clearRect(0, 0, W, H);
     drawBackground();
     drawRoom();
     drawBeam();
+    drawFog();
     drawPlatforms();
     drawEmbers();
     drawThermopiles();
@@ -302,13 +421,15 @@
   function drawBeam() {
     const target = level.nodes[state.target];
     const pulse = .63 + Math.sin(state.elapsed * 4) * .06;
+    const path = getBeamPath(target);
     ctx.save();
     ctx.shadowColor = "#ffae64"; ctx.shadowBlur = 18;
     ctx.globalAlpha = pulse;
-    ctx.strokeStyle = "#ffd08b"; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(186, level.source.y); ctx.lineTo(level.prism.x, level.prism.y); ctx.lineTo(target.x, target.y - 30); ctx.stroke();
-    ctx.globalAlpha = .23; ctx.strokeStyle = "#ff944e"; ctx.lineWidth = 13;
-    ctx.beginPath(); ctx.moveTo(186, level.source.y); ctx.lineTo(level.prism.x, level.prism.y); ctx.lineTo(target.x, target.y - 30); ctx.stroke();
+    ctx.strokeStyle = state.fogInterference > .35 ? "#d9c99c" : "#ffd08b"; ctx.lineWidth = state.fogInterference > .35 ? 2 : 3;
+    ctx.globalAlpha *= 1 - state.fogInterference * .62;
+    traceBeam(path); ctx.stroke();
+    ctx.globalAlpha = .23 * (1 - state.fogInterference * .75); ctx.strokeStyle = "#ff944e"; ctx.lineWidth = 13;
+    traceBeam(path); ctx.stroke();
     ctx.restore();
     // Traveling flecks along the redirected beam.
     for (let i = 0; i < 5; i++) {
@@ -325,6 +446,29 @@
     drawPrism();
   }
 
+  function getBeamPath(target) {
+    const end = { x: target.x, y: target.y - 30 };
+    const points = [{ x: 186, y: level.source.y }, level.prism];
+    const bands = (level.fog || []).filter(band => band.y > level.prism.y && band.y < end.y)
+      .sort((a, b) => a.y - b.y);
+    for (const band of bands) {
+      const progress = (band.y - level.prism.y) / (end.y - level.prism.y);
+      const beamX = level.prism.x + (end.x - level.prism.x) * progress;
+      const bandX = band.baseX + Math.sin(state.elapsed * band.speed + band.phase) * band.amplitude;
+      if (beamX < bandX || beamX > bandX + band.width) continue;
+      const kink = 15 + Math.sin(state.elapsed * 5 + band.phase) * 7;
+      points.push({ x: beamX + kink, y: band.y }, { x: beamX - kink * .3, y: band.y + 9 });
+    }
+    points.push(end);
+    return points;
+  }
+
+  function traceBeam(points) {
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, points[0].y);
+    for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+  }
+
   function drawPrism() {
     const { x, y } = level.prism;
     ctx.save(); ctx.translate(x, y);
@@ -339,8 +483,27 @@
     ctx.strokeStyle = "rgba(117,229,232,.48)"; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(x, y - 31); ctx.lineTo(x, y - 25); ctx.stroke();
     ctx.fillStyle = "#d4f4eb"; ctx.font = "9px monospace"; ctx.textAlign = "center";
-    ctx.fillText(`PRISM · ${state.target === 0 ? "A" : "B"}`, x, y - 39);
+    ctx.fillText(`PRISM · ${String.fromCharCode(65 + state.target)}`, x, y - 39);
     ctx.textAlign = "left";
+  }
+
+  function drawFog() {
+    for (const band of level.fog || []) {
+      const x = band.baseX + Math.sin(state.elapsed * band.speed + band.phase) * band.amplitude;
+      const drift = Math.sin(state.elapsed * 1.3 + band.phase) * 9;
+      ctx.save();
+      ctx.fillStyle = band.color;
+      ctx.shadowColor = "#8bc4d1"; ctx.shadowBlur = 18;
+      ctx.fillRect(x, band.y + drift, band.width, 23);
+      ctx.globalAlpha = .55; ctx.fillRect(x + 24, band.y + drift - 7, band.width * .72, 4);
+      ctx.globalAlpha = .35; ctx.fillRect(x - 18, band.y + drift + 22, band.width * .8, 3);
+      ctx.restore();
+      for (let i = 0; i < 6; i++) {
+        const moteX = x + ((state.elapsed * (15 + i * 3) + i * 43) % band.width);
+        ctx.fillStyle = i % 2 ? "rgba(172,216,224,.48)" : "rgba(167,178,190,.48)";
+        ctx.fillRect(moteX, band.y + drift + (i % 3) * 7, 3 + i % 2, 1);
+      }
+    }
   }
 
   function drawPlatforms() {
@@ -383,32 +546,33 @@
       ctx.shadowColor = active ? "#ff9b55" : "transparent"; ctx.shadowBlur = active ? 12 : 0;
       ctx.fillRect(node.x - 8, node.y - 29, 16, 11); ctx.shadowBlur = 0;
       ctx.fillStyle = "#a7bbb6"; ctx.font = "9px monospace"; ctx.textAlign = "center";
-      ctx.fillText(`NODE ${i === 0 ? "A" : "B"}`, node.x, node.y - 53);
+      ctx.fillText(`NODE ${String.fromCharCode(65 + i)}`, node.x, node.y - 53);
       ctx.textAlign = "left";
       if (state.target === i) {
         ctx.strokeStyle = "rgba(255,191,119,.7)"; ctx.strokeRect(node.x - 35, node.y - 52, 70, 57);
       }
     });
     // The prism stand and selector cable.
-    ctx.fillStyle = "#36494a"; ctx.fillRect(level.prism.x - 4, level.prism.y + 24, 8, 192);
-    ctx.fillStyle = "#657777"; ctx.fillRect(level.prism.x - 17, level.prism.y + 210, 34, 7);
+    const standHeight = 565 - level.prism.y;
+    ctx.fillStyle = "#36494a"; ctx.fillRect(level.prism.x - 4, level.prism.y + 24, 8, standHeight - 24);
+    ctx.fillStyle = "#657777"; ctx.fillRect(level.prism.x - 17, 565, 34, 7);
   }
 
   function drawDoor() {
-    const d = level.door;
-    const open = state.game === "won";
-    ctx.fillStyle = "#263b42"; ctx.fillRect(d.x - 8, d.y - 9, d.w + 16, d.h + 12);
-    ctx.fillStyle = "#516264"; ctx.fillRect(d.x - 3, d.y - 4, d.w + 6, d.h + 4);
-    ctx.fillStyle = open ? "#081b22" : "#1c3037"; ctx.fillRect(d.x, d.y, d.w, d.h);
-    ctx.strokeStyle = "#83918a"; ctx.lineWidth = 2; ctx.strokeRect(d.x + 5, d.y + 5, d.w - 10, d.h - 10);
-    ctx.fillStyle = "#34484b";
-    for (let y = d.y + 12; y < d.y + d.h - 10; y += 13) ctx.fillRect(d.x + 8, y, d.w - 16, 2);
-    ctx.fillStyle = "#e6ae62"; ctx.fillRect(d.x + d.w - 13, d.y + 48, 4, 5);
-    if (doorReady() || open) {
-      ctx.fillStyle = "rgba(100,232,209,.08)"; ctx.fillRect(d.x - 12, d.y - 20, d.w + 24, d.h + 28);
-      ctx.fillStyle = "#75e9d2"; ctx.fillRect(d.x + 7, d.y + 7, 5, 3);
-    }
-    ctx.fillStyle = "#72898a"; ctx.font = "9px monospace"; ctx.fillText("AUX", d.x + 13, d.y - 14);
+    getDoors().forEach((d, i) => {
+      const open = i < state.doorProgress || state.game === "won";
+      ctx.fillStyle = "#263b42"; ctx.fillRect(d.x - 8, d.y - 9, d.w + 16, d.h + 12);
+      ctx.fillStyle = "#516264"; ctx.fillRect(d.x - 3, d.y - 4, d.w + 6, d.h + 4);
+      ctx.fillStyle = open ? "#081b22" : "#1c3037"; ctx.fillRect(d.x, d.y, d.w, d.h);
+      ctx.strokeStyle = "#83918a"; ctx.lineWidth = 2; ctx.strokeRect(d.x + 5, d.y + 5, d.w - 10, d.h - 10);
+      ctx.fillStyle = "#34484b";
+      for (let y = d.y + 12; y < d.y + d.h - 10; y += 13) ctx.fillRect(d.x + 8, y, d.w - 16, 2);
+      ctx.fillStyle = open ? "#75e9d2" : "#e6ae62"; ctx.fillRect(d.x + d.w - 13, d.y + 48, 4, 5);
+      if (doorReady(i) || open) {
+        ctx.fillStyle = "rgba(100,232,209,.08)"; ctx.fillRect(d.x - 12, d.y - 20, d.w + 24, d.h + 28);
+      }
+      ctx.fillStyle = "#72898a"; ctx.font = "9px monospace"; ctx.fillText(d.label || "AUX", d.x + 7, d.y - 14);
+    });
   }
 
   function drawPlayer() {
@@ -473,11 +637,14 @@
     const mx = (event.clientX - rect.left) * W / rect.width;
     const my = (event.clientY - rect.top) * H / rect.height;
     if (Math.hypot(mx - level.prism.x, my - level.prism.y) < 65) {
-      state.target = 1 - state.target;
+      state.target = (state.target + 1) % level.nodes.length;
       emit(level.prism.x, level.prism.y, "#c2ffff", 10, 2);
     }
   });
   $("restart").addEventListener("click", reset);
+  document.querySelectorAll(".level-button").forEach(button => {
+    button.addEventListener("click", () => loadLevel(Number(button.dataset.level)));
+  });
   // Pointer controls for touchscreens; desktop keyboard remains the primary control.
   canvas.addEventListener("pointerdown", event => {
     if (event.pointerType !== "touch") return;
@@ -490,17 +657,15 @@
       input.add("d");
     } else if (my >= 489 && my <= 529 && mx >= 46 && mx <= 84) {
       input.add("w");
-    } else if (Math.hypot(mx - level.prism.x, my - level.prism.y) < 65) {
-      state.target = 1 - state.target;
     } else if (distance({ x: mx, y: my }, playerCenter()) < 68) {
       doCollectOrTransfer();
-    } else if (distance({ x: mx, y: my }, { x: level.door.x + 25, y: level.door.y + 48 }) < 90) {
+    } else if (getDoors().some(door => distance({ x: mx, y: my }, { x: door.x + door.w / 2, y: door.y + door.h / 2 }) < 90)) {
       interact();
     }
   });
   canvas.addEventListener("pointerup", () => { input.delete("a"); input.delete("d"); input.delete("w"); });
   canvas.addEventListener("pointercancel", () => { input.delete("a"); input.delete("d"); input.delete("w"); });
 
-  updateHud();
+  loadLevel(0);
   requestAnimationFrame(loop);
 })();
