@@ -173,3 +173,13 @@ The game follows a progressive level-based design.
 - Level progression rewards successful completion.
 
 The design combines exploration, logical thinking, and interactive challenges.
+
+Accessibility and Controls
+
+The game is designed to provide simple and clear player interaction.
+
+- Keyboard controls support easy navigation.
+- Instructions help players understand the gameplay.
+- Consistent controls are maintained across levels.
+- Clear visual elements guide player actions.
+- The interface aims to make gameplay easy to understand.
